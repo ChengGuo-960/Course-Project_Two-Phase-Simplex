@@ -1,5 +1,7 @@
 # Two-phase simplex for linear programming
 
+This is a course project for IE 535 at school of Industrial Engineering, Purdue University.
+
 A furniture workshop can earn a maximum weekly profit of **14,550** under its original plan. What happens if it outsources two products and drops their sales cap? Or if it accepts a contract it cannot fulfill? This IE 535 Linear Optimization project implements the two-phase simplex method in Python and NumPy. For each model, the solver returns a conclusion and a certificate that can be checked independently.
 
 [Course report (PDF)](report/two-phase-simplex.pdf) · [Solver implementation](code/two_phase_simplex.py) · [Gurobi comparison](results/gurobi_summary.txt)
