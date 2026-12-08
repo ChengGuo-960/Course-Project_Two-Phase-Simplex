@@ -1,0 +1,182 @@
+{
+  "name": "ex4_dependent_equalities",
+  "title": "Example 4 - production and distribution plan with a redundant aggregate equality (rank deficient)",
+  "story": "Two plants supply three warehouses. x1..x6 are shipments, x7 and x8 are the plant outputs. Each plant ships exactly what it produces, each warehouse receives exactly its demand, and the planner also writes the aggregate plan 'total output = 120'. That last equality is implied by the other five, so the equality matrix has rank 5 instead of 6. A shared raw material and a workload-balance rule give two inequalities. Minimise production plus shipping cost.",
+  "expected_outcome": "finite optimal solution; one redundant equality detected and removed",
+  "sense": "min",
+  "variables": [
+    {
+      "name": "x1",
+      "desc": "units shipped from plant 1 to warehouse 1"
+    },
+    {
+      "name": "x2",
+      "desc": "units shipped from plant 1 to warehouse 2"
+    },
+    {
+      "name": "x3",
+      "desc": "units shipped from plant 1 to warehouse 3"
+    },
+    {
+      "name": "x4",
+      "desc": "units shipped from plant 2 to warehouse 1"
+    },
+    {
+      "name": "x5",
+      "desc": "units shipped from plant 2 to warehouse 2"
+    },
+    {
+      "name": "x6",
+      "desc": "units shipped from plant 2 to warehouse 3"
+    },
+    {
+      "name": "x7",
+      "desc": "units produced at plant 1"
+    },
+    {
+      "name": "x8",
+      "desc": "units produced at plant 2"
+    }
+  ],
+  "objective": [
+    4,
+    6,
+    9,
+    5,
+    3,
+    4,
+    20,
+    26
+  ],
+  "objective_desc": "shipping cost ($/unit) for x1..x6, production cost ($/unit) for x7, x8",
+  "constraints": [
+    {
+      "name": "balance_plant1",
+      "coef": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        -1,
+        0
+      ],
+      "type": "=",
+      "rhs": 0,
+      "desc": "shipments out of plant 1 = output of plant 1"
+    },
+    {
+      "name": "balance_plant2",
+      "coef": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        -1
+      ],
+      "type": "=",
+      "rhs": 0,
+      "desc": "shipments out of plant 2 = output of plant 2"
+    },
+    {
+      "name": "demand_wh1",
+      "coef": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "type": "=",
+      "rhs": 40,
+      "desc": "warehouse 1 receives 40"
+    },
+    {
+      "name": "demand_wh2",
+      "coef": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "type": "=",
+      "rhs": 50,
+      "desc": "warehouse 2 receives 50"
+    },
+    {
+      "name": "demand_wh3",
+      "coef": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "type": "=",
+      "rhs": 30,
+      "desc": "warehouse 3 receives 30"
+    },
+    {
+      "name": "total_output",
+      "coef": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "type": "=",
+      "rhs": 120,
+      "desc": "aggregate plan: total output = 120"
+    },
+    {
+      "name": "raw_material",
+      "coef": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        2
+      ],
+      "type": "<=",
+      "rhs": 320,
+      "desc": "raw material: 3 t/unit at plant 1, 2 t/unit at plant 2, 320 t available"
+    },
+    {
+      "name": "workload_gap",
+      "coef": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1
+      ],
+      "type": "<=",
+      "rhs": 20,
+      "desc": "plant 1 may produce at most 20 units more than plant 2"
+    }
+  ]
+}

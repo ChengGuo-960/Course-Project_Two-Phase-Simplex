@@ -1,0 +1,17 @@
+IE 535 Programming Project, Option 1 - commercial-solver verification
+Solver     : Gurobi Optimizer 14.0.0 (Python interface gurobipy)
+Python     : 3.14.7 on macOS-26.7.3-arm64-arm-64bit-Mach-O
+Invocation : python gurobi_verify.py
+Parameters : Method=0, Presolve=0, InfUnbdInfo=1, DualReductions=0   (all other parameters at their default values)
+Tolerance of the checks and comparisons in this script: 1e-06
+
+LP                             group          two-phase simplex      Gurobi                             agree
+ex1_finite_optimal             required       optimal  14550         OPTIMAL (2)  14550                 yes
+ex2_unbounded                  required       unbounded              UNBOUNDED (5)  ray verified        yes
+ex3_infeasible                 required       infeasible             INFEASIBLE (3)  Farkas verified    yes
+ex4_dependent_equalities       required       optimal  3220          OPTIMAL (2)  3220                  yes
+extra_transshipment            supplementary  optimal  840           OPTIMAL (2)  840                   yes
+extra_inconsistent_equalities  supplementary  infeasible             INFEASIBLE (3)  Farkas verified    yes
+extra_beale                    supplementary  optimal  -1.25         OPTIMAL (2)  -1.25                 yes
+
+All 7 LPs: Gurobi and the two-phase simplex solver agree.

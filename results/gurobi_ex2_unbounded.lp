@@ -1,0 +1,14 @@
+\ Model ex2_unbounded
+\ LP format - for model browsing. Use MPS format to capture full model detail.
+Maximize
+  45 x1 + 30 x2 + 80 x3 + 95 x4 + 70 x5 + 110 x6 + 40 x7 + 35 x8
+Subject To
+ carpentry: 2 x1 + x2 + 4 x3 + 5 x4 + 3 x5 + 6 x6 <= 600
+ finishing: x1 + x2 + 2 x3 + 3 x4 + 2 x5 + 3 x6 = 400
+ contract_A: x1 + x2 >= 40
+ contract_B: x3 + x4 >= 30
+ bedroom_extra: x7 - x8 <= -5
+ bedroom_ratio: - 2 x7 + x8 <= 10
+Bounds
+\ Note: variable lower bounds are 0 unless specified otherwise
+End

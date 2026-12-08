@@ -1,0 +1,1404 @@
+{
+ "model": {
+  "name": "extra_transshipment",
+  "title": "Supplementary test - transshipment network (an artificial variable must be pivoted out)",
+  "story": "Two plants (supply 70 and 50) ship through two depots to three customers (demand 50, 40, 30). Node balances are written as outflow - inflow = net supply, so the customer rows have negative right-hand sides and the depot rows have right-hand side 0. The seven balance rows add up to 0 = 0 (rank 6). Depot 1 can handle at most 50 units, which equals the demand of customer 1, the only customer that depends entirely on depot 1; this coincidence makes the problem degenerate.",
+  "expected_outcome": "finite optimum; one artificial variable pivoted out at level 0 and one redundant row removed",
+  "sense": "min",
+  "variables": [
+   {
+    "name": "x1",
+    "desc": "flow plant 1 -> depot 1"
+   },
+   {
+    "name": "x2",
+    "desc": "flow plant 1 -> depot 2"
+   },
+   {
+    "name": "x3",
+    "desc": "flow plant 2 -> depot 1"
+   },
+   {
+    "name": "x4",
+    "desc": "flow plant 2 -> depot 2"
+   },
+   {
+    "name": "x5",
+    "desc": "flow depot 1 -> customer 1"
+   },
+   {
+    "name": "x6",
+    "desc": "flow depot 1 -> customer 2"
+   },
+   {
+    "name": "x7",
+    "desc": "flow depot 2 -> customer 2"
+   },
+   {
+    "name": "x8",
+    "desc": "flow depot 2 -> customer 3"
+   }
+  ],
+  "objective": [
+   4,
+   6,
+   5,
+   3,
+   2,
+   4,
+   3,
+   5
+  ],
+  "objective_desc": "shipping cost in $ per unit",
+  "constraints": [
+   {
+    "name": "node_plant1",
+    "coef": [
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "type": "=",
+    "rhs": 70,
+    "desc": "plant 1 ships its supply of 70"
+   },
+   {
+    "name": "node_plant2",
+    "coef": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "type": "=",
+    "rhs": 50,
+    "desc": "plant 2 ships its supply of 50"
+   },
+   {
+    "name": "node_depot1",
+    "coef": [
+     -1,
+     0,
+     -1,
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    "type": "=",
+    "rhs": 0,
+    "desc": "depot 1: outflow - inflow = 0"
+   },
+   {
+    "name": "node_depot2",
+    "coef": [
+     0,
+     -1,
+     0,
+     -1,
+     0,
+     0,
+     1,
+     1
+    ],
+    "type": "=",
+    "rhs": 0,
+    "desc": "depot 2: outflow - inflow = 0"
+   },
+   {
+    "name": "node_cust1",
+    "coef": [
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     0,
+     0
+    ],
+    "type": "=",
+    "rhs": -50,
+    "desc": "customer 1: outflow - inflow = -50"
+   },
+   {
+    "name": "node_cust2",
+    "coef": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     -1,
+     0
+    ],
+    "type": "=",
+    "rhs": -40,
+    "desc": "customer 2: outflow - inflow = -40"
+   },
+   {
+    "name": "node_cust3",
+    "coef": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     -1
+    ],
+    "type": "=",
+    "rhs": -30,
+    "desc": "customer 3: outflow - inflow = -30"
+   },
+   {
+    "name": "cap_depot1",
+    "coef": [
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "type": "<=",
+    "rhs": 50,
+    "desc": "depot 1 handles at most 50 units"
+   }
+  ]
+ },
+ "standard_form": {
+  "A": [
+   [
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    -1.0,
+    0.0,
+    -1.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    -1.0,
+    0.0,
+    -1.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -1.0,
+    -1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -1.0,
+    0.0
+   ],
+   [
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "b": [
+   70.0,
+   50.0,
+   0.0,
+   0.0,
+   -50.0,
+   -40.0,
+   -30.0,
+   50.0
+  ],
+  "c": [
+   4.0,
+   6.0,
+   5.0,
+   3.0,
+   2.0,
+   4.0,
+   3.0,
+   5.0,
+   0.0
+  ],
+  "var_names": [
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "x5",
+   "x6",
+   "x7",
+   "x8",
+   "s8"
+  ],
+  "var_kinds": [
+   "original",
+   "original",
+   "original",
+   "original",
+   "original",
+   "original",
+   "original",
+   "original",
+   "slack"
+  ],
+  "var_origin_row": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   8
+  ],
+  "row_names": [
+   "node_plant1",
+   "node_plant2",
+   "node_depot1",
+   "node_depot2",
+   "node_cust1",
+   "node_cust2",
+   "node_cust3",
+   "cap_depot1"
+  ],
+  "objective_factor": 1.0,
+  "n_original": 8
+ },
+ "result": {
+  "status": "optimal",
+  "message": "Optimal basic feasible solution found.",
+  "m": 8,
+  "n": 9,
+  "tolerances": {
+   "feas": 1e-08,
+   "opt": 1e-09,
+   "pivot": 1e-09,
+   "tie": 1e-09,
+   "rank": 1e-09,
+   "cond_max": 1000000000000.0,
+   "max_iter": 5000
+  },
+  "feasibility_threshold": 7e-07,
+  "row_sign": [
+   1,
+   1,
+   1,
+   1,
+   -1,
+   -1,
+   -1,
+   1
+  ],
+  "phase1": {
+   "status": "optimal",
+   "pivots": 7,
+   "objective": 0.0,
+   "basis": [
+    2,
+    4,
+    5,
+    7,
+    14,
+    3,
+    16,
+    8
+   ],
+   "x": [
+    0.0,
+    70.0,
+    50.0,
+    0.0,
+    50.0,
+    0.0,
+    40.0,
+    30.0,
+    0.0
+   ],
+   "artificials": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "reduced_costs": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "driveout": [
+   {
+    "artificial": 14,
+    "row": 5,
+    "entering": 6,
+    "pivot_element": -1.0
+   }
+  ],
+  "removed_rows": [
+   {
+    "row": 7,
+    "artificial": 16,
+    "multipliers": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "residual_A": 0.0,
+    "residual_b": 0.0
+   }
+  ],
+  "kept_rows": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   8
+  ],
+  "phase2": {
+   "status": "optimal",
+   "pivots": 1
+  },
+  "x": [
+   50.0,
+   20.0,
+   0.0,
+   50.0,
+   50.0,
+   0.0,
+   40.0,
+   30.0,
+   0.0
+  ],
+  "objective": 840.0,
+  "basis": [
+   2,
+   4,
+   5,
+   7,
+   6,
+   1,
+   8
+  ],
+  "reduced_costs": [
+   0.0,
+   0.0,
+   4.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ],
+  "dual_y": [
+   11.0,
+   8.0,
+   6.0,
+   5.0,
+   4.0,
+   2.0,
+   0.0,
+   -1.0
+  ],
+  "x0": null,
+  "d": null,
+  "farkas_y": null,
+  "records": [
+   {
+    "phase": "I",
+    "iter": 0,
+    "basis": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17
+    ],
+    "x_B": [
+     70.0,
+     50.0,
+     0.0,
+     0.0,
+     50.0,
+     40.0,
+     30.0,
+     50.0
+    ],
+    "x": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     70.0,
+     50.0,
+     0.0,
+     0.0,
+     50.0,
+     40.0,
+     30.0,
+     50.0
+    ],
+    "objective": 290.0,
+    "reduced_costs": [
+     -1.0,
+     0.0,
+     -1.0,
+     0.0,
+     -2.0,
+     -2.0,
+     -2.0,
+     -2.0,
+     -1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "entering": 1,
+    "entering_reduced_cost": -1.0,
+    "u": [
+     1.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "leaving": 17,
+    "leaving_position": 8,
+    "tied_candidates": [
+     17
+    ],
+    "step_length": 50.0,
+    "termination": null
+   },
+   {
+    "phase": "I",
+    "iter": 1,
+    "basis": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     1
+    ],
+    "x_B": [
+     20.0,
+     50.0,
+     50.0,
+     0.0,
+     50.0,
+     40.0,
+     30.0,
+     50.0
+    ],
+    "x": [
+     50.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     20.0,
+     50.0,
+     50.0,
+     0.0,
+     50.0,
+     40.0,
+     30.0,
+     0.0
+    ],
+    "objective": 240.0,
+    "reduced_costs": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     -2.0,
+     -2.0,
+     -2.0,
+     -2.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "entering": 5,
+    "entering_reduced_cost": -2.0,
+    "u": [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "leaving": 12,
+    "leaving_position": 3,
+    "tied_candidates": [
+     12,
+     14
+    ],
+    "step_length": 50.0,
+    "termination": null
+   },
+   {
+    "phase": "I",
+    "iter": 2,
+    "basis": [
+     10,
+     11,
+     5,
+     13,
+     14,
+     15,
+     16,
+     1
+    ],
+    "x_B": [
+     20.0,
+     50.0,
+     50.0,
+     0.0,
+     0.0,
+     40.0,
+     30.0,
+     50.0
+    ],
+    "x": [
+     50.0,
+     0.0,
+     0.0,
+     0.0,
+     50.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     20.0,
+     50.0,
+     0.0,
+     0.0,
+     0.0,
+     40.0,
+     30.0,
+     0.0
+    ],
+    "objective": 140.0,
+    "reduced_costs": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     -2.0,
+     -2.0,
+     2.0,
+     0.0,
+     0.0,
+     2.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     3.0
+    ],
+    "entering": 7,
+    "entering_reduced_cost": -2.0,
+    "u": [
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "leaving": 13,
+    "leaving_position": 4,
+    "tied_candidates": [
+     13
+    ],
+    "step_length": 0.0,
+    "termination": null
+   },
+   {
+    "phase": "I",
+    "iter": 3,
+    "basis": [
+     10,
+     11,
+     5,
+     7,
+     14,
+     15,
+     16,
+     1
+    ],
+    "x_B": [
+     20.0,
+     50.0,
+     50.0,
+     0.0,
+     0.0,
+     40.0,
+     30.0,
+     50.0
+    ],
+    "x": [
+     50.0,
+     0.0,
+     0.0,
+     0.0,
+     50.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     20.0,
+     50.0,
+     0.0,
+     0.0,
+     0.0,
+     40.0,
+     30.0,
+     0.0
+    ],
+    "objective": 140.0,
+    "reduced_costs": [
+     0.0,
+     -2.0,
+     0.0,
+     -2.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     2.0,
+     0.0,
+     0.0,
+     2.0,
+     2.0,
+     0.0,
+     0.0,
+     0.0,
+     3.0
+    ],
+    "entering": 2,
+    "entering_reduced_cost": -2.0,
+    "u": [
+     1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "leaving": 10,
+    "leaving_position": 1,
+    "tied_candidates": [
+     10
+    ],
+    "step_length": 20.0,
+    "termination": null
+   },
+   {
+    "phase": "I",
+    "iter": 4,
+    "basis": [
+     2,
+     11,
+     5,
+     7,
+     14,
+     15,
+     16,
+     1
+    ],
+    "x_B": [
+     20.0,
+     50.0,
+     50.0,
+     20.0,
+     0.0,
+     20.0,
+     30.0,
+     50.0
+    ],
+    "x": [
+     50.0,
+     20.0,
+     0.0,
+     0.0,
+     50.0,
+     0.0,
+     20.0,
+     0.0,
+     0.0,
+     0.0,
+     50.0,
+     0.0,
+     0.0,
+     0.0,
+     20.0,
+     30.0,
+     0.0
+    ],
+    "objective": 100.0,
+    "reduced_costs": [
+     0.0,
+     0.0,
+     -2.0,
+     -2.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     2.0,
+     0.0,
+     2.0,
+     2.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "entering": 3,
+    "entering_reduced_cost": -2.0,
+    "u": [
+     -1.0,
+     1.0,
+     0.0,
+     -1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "leaving": 15,
+    "leaving_position": 6,
+    "tied_candidates": [
+     15
+    ],
+    "step_length": 20.0,
+    "termination": null
+   },
+   {
+    "phase": "I",
+    "iter": 5,
+    "basis": [
+     2,
+     11,
+     5,
+     7,
+     14,
+     3,
+     16,
+     1
+    ],
+    "x_B": [
+     40.0,
+     30.0,
+     50.0,
+     40.0,
+     0.0,
+     20.0,
+     30.0,
+     30.0
+    ],
+    "x": [
+     30.0,
+     40.0,
+     20.0,
+     0.0,
+     50.0,
+     0.0,
+     40.0,
+     0.0,
+     0.0,
+     0.0,
+     30.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     30.0,
+     0.0
+    ],
+    "objective": 60.0,
+    "reduced_costs": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     2.0,
+     0.0,
+     -2.0,
+     2.0,
+     0.0,
+     0.0,
+     2.0,
+     0.0,
+     0.0,
+     2.0,
+     0.0,
+     3.0
+    ],
+    "entering": 8,
+    "entering_reduced_cost": -2.0,
+    "u": [
+     -1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     -1.0,
+     1.0,
+     1.0
+    ],
+    "leaving": 1,
+    "leaving_position": 8,
+    "tied_candidates": [
+     1,
+     11,
+     16
+    ],
+    "step_length": 30.0,
+    "termination": null
+   },
+   {
+    "phase": "I",
+    "iter": 6,
+    "basis": [
+     2,
+     11,
+     5,
+     7,
+     14,
+     3,
+     16,
+     8
+    ],
+    "x_B": [
+     70.0,
+     0.0,
+     50.0,
+     40.0,
+     0.0,
+     50.0,
+     0.0,
+     30.0
+    ],
+    "x": [
+     0.0,
+     70.0,
+     50.0,
+     0.0,
+     50.0,
+     0.0,
+     40.0,
+     30.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "objective": 0.0,
+    "reduced_costs": [
+     2.0,
+     0.0,
+     0.0,
+     -2.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     2.0,
+     2.0,
+     0.0,
+     2.0,
+     2.0,
+     0.0,
+     0.0,
+     0.0,
+     3.0
+    ],
+    "entering": 4,
+    "entering_reduced_cost": -2.0,
+    "u": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     -1.0
+    ],
+    "leaving": 11,
+    "leaving_position": 2,
+    "tied_candidates": [
+     11,
+     16
+    ],
+    "step_length": 0.0,
+    "termination": null
+   },
+   {
+    "phase": "I",
+    "iter": 7,
+    "basis": [
+     2,
+     4,
+     5,
+     7,
+     14,
+     3,
+     16,
+     8
+    ],
+    "x_B": [
+     70.0,
+     0.0,
+     50.0,
+     40.0,
+     0.0,
+     50.0,
+     0.0,
+     30.0
+    ],
+    "x": [
+     0.0,
+     70.0,
+     50.0,
+     0.0,
+     50.0,
+     0.0,
+     40.0,
+     30.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "objective": 0.0,
+    "reduced_costs": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     2.0,
+     2.0,
+     2.0,
+     2.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "entering": null,
+    "entering_reduced_cost": null,
+    "u": null,
+    "leaving": null,
+    "leaving_position": null,
+    "tied_candidates": null,
+    "step_length": null,
+    "termination": "optimal: all reduced costs >= -1e-09"
+   },
+   {
+    "phase": "I->II",
+    "iter": 1,
+    "action": "drive_out",
+    "basis": [
+     2,
+     4,
+     5,
+     7,
+     14,
+     3,
+     16,
+     8
+    ],
+    "x_B": [
+     70.0,
+     0.0,
+     50.0,
+     40.0,
+     0.0,
+     50.0,
+     0.0,
+     30.0
+    ],
+    "x": [
+     0.0,
+     70.0,
+     50.0,
+     0.0,
+     50.0,
+     0.0,
+     40.0,
+     30.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "objective": 0.0,
+    "reduced_costs": null,
+    "entering": 6,
+    "entering_reduced_cost": null,
+    "u": [
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     -1.0,
+     0.0,
+     1.0,
+     -1.0
+    ],
+    "pivot_element": -1.0,
+    "leaving": 14,
+    "leaving_position": 5,
+    "tied_candidates": null,
+    "step_length": 0.0,
+    "termination": null
+   },
+   {
+    "phase": "I->II",
+    "iter": 2,
+    "action": "remove_row",
+    "basis": [
+     2,
+     4,
+     5,
+     7,
+     6,
+     3,
+     16,
+     8
+    ],
+    "x_B": [
+     70.0,
+     0.0,
+     50.0,
+     40.0,
+     0.0,
+     50.0,
+     0.0,
+     30.0
+    ],
+    "x": [
+     0.0,
+     70.0,
+     50.0,
+     0.0,
+     50.0,
+     0.0,
+     40.0,
+     30.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "objective": 0.0,
+    "reduced_costs": null,
+    "entering": null,
+    "entering_reduced_cost": null,
+    "u": null,
+    "leaving": 16,
+    "leaving_position": 7,
+    "tied_candidates": null,
+    "step_length": 0.0,
+    "removed_row": 7,
+    "termination": null
+   },
+   {
+    "phase": "II",
+    "iter": 0,
+    "basis": [
+     2,
+     4,
+     5,
+     7,
+     6,
+     3,
+     8
+    ],
+    "x_B": [
+     70.0,
+     0.0,
+     50.0,
+     40.0,
+     0.0,
+     50.0,
+     30.0
+    ],
+    "x": [
+     0.0,
+     70.0,
+     50.0,
+     0.0,
+     50.0,
+     0.0,
+     40.0,
+     30.0,
+     0.0
+    ],
+    "objective": 1040.0,
+    "reduced_costs": [
+     -4.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     -3.0
+    ],
+    "entering": 1,
+    "entering_reduced_cost": -4.0,
+    "u": [
+     1.0,
+     -1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "leaving": 3,
+    "leaving_position": 6,
+    "tied_candidates": [
+     3
+    ],
+    "step_length": 50.0,
+    "termination": null
+   },
+   {
+    "phase": "II",
+    "iter": 1,
+    "basis": [
+     2,
+     4,
+     5,
+     7,
+     6,
+     1,
+     8
+    ],
+    "x_B": [
+     20.0,
+     50.0,
+     50.0,
+     40.0,
+     0.0,
+     50.0,
+     30.0
+    ],
+    "x": [
+     50.0,
+     20.0,
+     0.0,
+     50.0,
+     50.0,
+     0.0,
+     40.0,
+     30.0,
+     0.0
+    ],
+    "objective": 840.0,
+    "reduced_costs": [
+     0.0,
+     0.0,
+     4.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "entering": null,
+    "entering_reduced_cost": null,
+    "u": null,
+    "leaving": null,
+    "leaving_position": null,
+    "tied_candidates": null,
+    "step_length": null,
+    "termination": "optimal: all reduced costs >= -1e-09"
+   }
+  ],
+  "checks": {
+   "primal_residual_inf": 0.0,
+   "min_x": 0.0,
+   "min_reduced_cost": 0.0,
+   "primal_objective": 840.0,
+   "dual_objective": 840.0,
+   "duality_gap": 0.0,
+   "primal_feasible": true,
+   "reduced_cost_threshold": -1e-08,
+   "dual_feasible": true
+  }
+ }
+}

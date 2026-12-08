@@ -1,0 +1,25 @@
+\begin{tabular}{@{}lll@{}}
+\toprule
+LP & Attribute & Value returned by Gurobi\\
+\midrule
+Example 1 & \code{ObjVal} (objective) & $14550$\\
+ & \code{X} (solution) & $(130,\,190,\,30,\,0,\,0,\,0,\,0,\,5)$\\
+ & \code{Pi} (constraint duals) & $(15,\,15,\,0,\,-10,\,30,\,0,\,0)$\\
+ & \code{RC} (reduced costs) & $(0,\,0,\,0,\,-15,\,-5,\,-25,\,-65,\,0)$\\
+\addlinespace
+Example 4 & \code{ObjVal} (objective) & $3220$\\
+ & \code{X} (solution) & $(40,\,30,\,0,\,0,\,20,\,30,\,70,\,50)$\\
+ & \code{Pi} (constraint duals) & $(7,\,4,\,-3,\,-1,\,0,\,28.5,\,0,\,-1.5)$\\
+ & \code{RC} (reduced costs) & $(0,\,0,\,2,\,4,\,0,\,0,\,0,\,0)$\\
+\addlinespace
+Test A & \code{ObjVal} (objective) & $840$\\
+ & \code{X} (solution) & $(50,\,20,\,0,\,50,\,50,\,0,\,40,\,30)$\\
+ & \code{Pi} (constraint duals) & $(11,\,8,\,6,\,5,\,4,\,2,\,0,\,-1)$\\
+ & \code{RC} (reduced costs) & $(0,\,0,\,4,\,0,\,0,\,0,\,0,\,0)$\\
+\addlinespace
+Test C & \code{ObjVal} (objective) & $-1.25$\\
+ & \code{X} (solution) & $(0.75,\,0,\,0,\,1,\,0,\,1,\,0)$\\
+ & \code{Pi} (constraint duals) & $(0,\,-1.5,\,-1.25)$\\
+ & \code{RC} (reduced costs) & $(0,\,1.5,\,1.25,\,0,\,2,\,0,\,10.5)$\\
+\bottomrule
+\end{tabular}

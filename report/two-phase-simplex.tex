@@ -1,0 +1,1076 @@
+% IE 535 Programming Project -- Option 1 -- final report (v3, English)
+% Build:  python build_tables.py     (regenerates tables/*.tex from ../results)
+%         pdflatex two-phase-simplex.tex     (run twice)
+\documentclass[letterpaper,11pt]{article}
+\usepackage[letterpaper,left=2.2cm,right=2.2cm,top=2.3cm,bottom=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{fancyvrb}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{tcolorbox}
+\usepackage{adjustbox}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,
+            pdftitle={IE 535 Programming Project, Option 1: Two-Phase Simplex Method},bookmarksnumbered=true]{hyperref}
+
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{soft}{HTML}{F2F5F9}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{3.0ex plus .5ex}{1.4ex}{\Large\bfseries\color{accent}\raggedright}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{2.2ex plus .4ex}{0.9ex}{\large\bfseries\raggedright}}
+\makeatother
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+\setlist{itemsep=2pt,topsep=4pt,parsep=0pt,leftmargin=2em}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+
+\setlength{\headheight}{14pt}\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small IE 535 Programming Project \textperiodcentered\ Option 1: two-phase simplex method}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\T}{^{\top}}
+\newcommand{\cbar}{\bar c}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\rec}{\operatorname{rec}}
+\newcommand{\rank}{\operatorname{rank}}
+\newtcolorbox{keybox}{colback=soft,colframe=accent!35,boxrule=0.4pt,arc=2pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,fontupper=\small,before skip=8pt,after skip=8pt}
+% wide iteration tables are scaled down to the text width when necessary
+\newcommand{\itertable}[1]{{\centering\footnotesize\setlength{\tabcolsep}{3.6pt}\adjustbox{max width=\linewidth}{\input{tables/#1}}\par}}
+\newcommand{\rctable}[1]{{\centering\footnotesize\setlength{\tabcolsep}{3.4pt}\adjustbox{max width=\linewidth}{\input{tables/#1}}\par}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{accent} IE 535 Linear Optimization\quad Programming Project}\\[6pt]
+  {\large Project Option 1 (Track A): Naive Two-Phase Simplex Method}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{\hspace{2.2em}}ll@{}}
+\toprule
+Name & Cheng Guo & &\\
+Project option & Option 1: two-phase simplex & Language & Python 3 (NumPy only)\\
+Commercial solver & Gurobi Optimizer 14.0.0 & Date & December 2026\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\setcounter{tocdepth}{1}
+{\makeatletter\renewcommand*\l@section{\@dottedtocline{1}{0em}{1.8em}}\makeatother
+\setlength{\parskip}{0pt}\small\tableofcontents}
+
+% ===========================================================================
+\section{Overview}
+% ===========================================================================
+
+This report documents Project Option~1. Four linear programs were constructed, one reusable naive two-phase simplex
+solver was implemented in Python, all four examples were solved with it, and every conclusion was checked
+mathematically and against the commercial solver Gurobi. The examples show a finite optimum, an unbounded objective,
+an infeasible LP, and dependent equality constraints. Example~1 is the product-mix model of a furniture workshop;
+Examples~2 and~3 are each obtained from Example~1 by one modification; Example~4 is a production--distribution model.
+All models and data were constructed for this project; none is adapted from a textbook or from another person's example.
+
+Table~\ref{tab:summary} summarizes the examples. ``Variables / constraints'' counts the original decision variables
+and the substantive constraints (nonnegativity excluded); $m\times n$ is the size of the standard-form equality matrix
+$A$ after slack and surplus variables are added and before artificial variables are added; ``pivots'' is the number of
+basis changes in each phase.
+
+\begin{table}[H]
+\centering\small
+\caption{Size and outcome of the four examples}\label{tab:summary}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}clcccllcl@{}}
+\toprule
+Ex. & Model & Variables / & $m\times n$ & $\rank A$ & Outcome & \multicolumn{2}{c}{Pivots} & Objective\\
+\cmidrule(lr){7-8}
+ & & constraints & & & & Phase I & Phase II & \\
+\midrule
+1 & Furniture product mix & 8 / 7 & $7\times14$ & 7 & finite optimum & \quad 9 & \quad 4 & profit $14550$\\
+2 & Ex.~1 with outsourcing & 8 / 6 & $6\times13$ & 6 & unbounded & \quad 7 & \quad 1 & profit $\to+\infty$\\
+3 & Ex.~1, contract A $=350$ & 8 / 7 & $7\times14$ & 7 & infeasible & \quad 7 & \quad -- & $w^*=10$\\
+4 & Production--distribution & 8 / 8 & $8\times10$ & 7 & finite optimum$^{\dagger}$ & \quad 8 & \quad 3 & cost $3220$\\
+\bottomrule
+\multicolumn{9}{@{}l}{\footnotesize $^{\dagger}$ after one redundant equality was detected and removed; $w^*$ is the Phase I optimal value.}
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Standard form and notation}
+% ===========================================================================
+
+The solver accepts only the standard form
+\begin{equation}\label{eq:std}
+  \min\ c\T x \qquad \text{s.t.}\quad Ax=b,\quad x\ge 0,
+\end{equation}
+with $A\in\mathbb{R}^{m\times n}$, $b\in\mathbb{R}^m$, $c\in\mathbb{R}^n$. The conversion of an original model is done by
+\code{lp\_io.py}:
+
+\begin{itemize}
+  \item a maximization of $p\T x$ becomes a minimization with $c=-p$; the original objective value is the negative of the standard-form value;
+  \item constraint $i$ of type ``$\le$'' receives a slack variable $s_i\ge0$ with coefficient $+1$, a constraint of type ``$\ge$''
+        receives a surplus variable $s_i\ge0$ with coefficient $-1$, and an equality receives no extra variable;
+  \item right-hand sides are copied unchanged; negative right-hand sides are handled at the start of Phase~I;
+  \item the original variables keep their indices $1,\dots,8$, and the slack and surplus variables follow in the order of the constraints.
+\end{itemize}
+
+All variables of the four examples are nonnegative, so no free variable has to be split.
+Notation: $A_j$ is column $j$ of $A$; a basis is an ordered index list $B(1),\dots,B(m)$ with basis matrix
+$B=[A_{B(1)}\ \cdots\ A_{B(m)}]$; $x_B=B^{-1}b$ are the basic variable values and $c_B$ their costs; $y\T=c_B\T B^{-1}$ is the
+vector of simplex multipliers; the reduced cost of variable $j$ is $\cbar_j=c_j-y\T A_j$.
+All indices start at 1. The artificial variable $a_i$ belongs to row $i$ and has index $n+i$ in Phase~I.
+
+% ===========================================================================
+\section{Algorithm}\label{sec:algo}
+% ===========================================================================
+
+Figure~\ref{fig:flow} shows the solver, which follows the two-phase simplex method as presented in \cite{bt}.
+Phase~I and Phase~II call the same simplex routine (\code{\_simplex} in the code);
+they differ only in the matrix, the cost vector and the starting basis.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm and 9mm, font=\small,
+  box/.style={draw, rounded corners=2pt, align=flush center, inner sep=4pt, fill=soft, text width=8.4cm},
+  dec/.style={draw, diamond, aspect=2.6, align=flush center, inner sep=1pt, fill=white},
+  resbox/.style={draw, rounded corners=2pt, align=flush center, inner sep=4pt, fill=white, text width=4.6cm},
+  arr/.style={-{Stealth[length=2mm]}, semithick}]
+\node[box] (inp) {Input: standard form $(A,b,c)$};
+\node[box, below=of inp] (norm) {Normalize: multiply every row with $b_i<0$ by $-1$.\\Add one artificial variable per row; the initial basis is the set of artificial variables.};
+\node[box, below=of norm] (p1) {Phase I: simplex method on $\min\sum_i a_i$ (Bland's rule)};
+\node[dec, below=of p1] (w) {$w^*>\tau$?};
+\node[resbox, right=of w] (inf) {\textbf{Infeasible}\\report $w^*$, the artificial values and a Farkas vector $y$};
+\node[dec, below=of w] (art) {artificial variable\\still basic?};
+\node[resbox, right=of art] (drv) {nonzero entry in an original column: pivot it out (step 0);\\otherwise remove the redundant row};
+\node[box, below=of art] (p2) {Phase II: the same simplex routine on the reduced system with cost $c$};
+\node[resbox, below left=7mm and -32mm of p2] (opt) {\textbf{Optimal}\\report $x^*$, basis, reduced costs and dual vector; verify};
+\node[resbox, below right=7mm and -32mm of p2] (unb) {\textbf{Unbounded}\\report $x^0$ and the direction $d$; verify};
+\draw[arr] (inp) -- (norm); \draw[arr] (norm) -- (p1); \draw[arr] (p1) -- (w);
+\draw[arr] (w) -- node[above]{yes} (inf);
+\draw[arr] (w) -- node[right]{no} (art);
+\draw[arr] (art) -- node[above]{yes} (drv);
+\draw[arr] (drv.south) |- ($(art.south)+(0,-2.2mm)$);
+\draw[arr] (art) -- node[left]{no} (p2);
+\draw[arr] (p2.south) -- ++(0,-2.5mm) -| (opt.north);
+\draw[arr] (p2.south) -- ++(0,-2.5mm) -| (unb.north);
+\end{tikzpicture}
+\caption{Flow of the two-phase solver. An iteration limit or a numerical failure can occur at any step and is reported separately.}\label{fig:flow}
+\end{figure}
+
+\subsection{One iteration of the naive simplex method}\label{sec:iter}
+
+``Naive'' means that neither $B^{-1}$ nor a tableau is stored or updated: only the ordered list of basic indices is
+kept, and everything else is recomputed from the original data. Given the basis $B(1),\dots,B(m)$, one iteration is:
+
+\begin{enumerate}[label=\textbf{Step \arabic*.},leftmargin=4.2em]
+  \item Form $B=[A_{B(1)}\ \cdots\ A_{B(m)}]$ in the order of the basis list and compute $B^{-1}$ from scratch with \code{numpy.linalg.inv}.
+  \item Compute $x_B=B^{-1}b$ (nonbasic variables are zero), $y\T=c_B\T B^{-1}$, all reduced costs $\cbar_j=c_j-y\T A_j$, and the objective $c_B\T x_B$.
+  \item Optimality test. If $\cbar_j\ge-\tau_{\mathrm{opt}}$ for every nonbasic $j$, the basis is optimal and the phase ends.
+        Otherwise the entering variable is $j=\min\{\,j:\cbar_j<-\tau_{\mathrm{opt}}\}$.
+  \item Compute $u=B^{-1}A_j$. If no component satisfies $u_i>\tau_{\mathrm{piv}}$, the step length is $\theta^*=+\infty$: the problem is unbounded and the phase ends.
+  \item Ratio test: $\theta^*=\min\{\,x_{B(i)}/u_i : u_i>\tau_{\mathrm{piv}}\}$. Among the rows that attain the minimum,
+        the row $\ell$ whose variable index $B(\ell)$ is smallest is chosen, and $x_{B(\ell)}$ leaves the basis.
+  \item Pivot: position $\ell$ of the basis list is overwritten with $j$; all other positions keep their order. Return to Step~1.
+\end{enumerate}
+
+At every iteration the solver records the phase, the iteration number $k$, the ordered basis, $x_B$ and the full primal vector,
+the objective value, all reduced costs, the entering and leaving indices and the step length; the last record of a phase carries the termination reason.
+The counter $k$ starts at 0, so $k$ is also the number of pivots performed so far in the phase.
+
+\subsection{Bland's rule}\label{sec:bland}
+
+Both choices use the smallest \emph{variable index}, i.e.\ the fixed position of the variable in the standard form:
+original variables $1,\dots,8$, then the slack and surplus variables, and in Phase~I the artificial variables last ($n+1,\dots,n+m$).
+A pivot only overwrites one position of the basis list, so the indices never change.
+
+For the leaving variable, ties in the ratio test are broken by variable index and not by row position
+(in the code: \code{min(tied, key=lambda i: basis[i])}). Phase~II iteration~0 of Example~4 shows the difference:
+$x_4$ sits in row~2 and $x_2$ in row~4 with equal ratios; the rule selects $x_2$, whereas the smallest row position would select $x_4$.
+With Bland's rule \cite{bland} the simplex method cannot cycle, so each phase ends after finitely many pivots even when degenerate pivots occur, as they do in Example~4.
+
+\subsection{Phase I}\label{sec:phase1}
+
+\textbf{Normalization.} Every row with $b_i<0$ is multiplied by $-1$. With $\sigma_i\in\{+1,-1\}$ the sign applied to row $i$,
+the normalized system is $\tilde A x=\tilde b$ with $\tilde A=\operatorname{diag}(\sigma)A$ and $\tilde b=\operatorname{diag}(\sigma)b\ge0$.
+
+\textbf{Artificial variables.} One artificial variable $a_i\ge0$ is added to every row, which gives the auxiliary problem
+\begin{equation}\label{eq:aux}
+  w^*=\min\ \sum_{i=1}^m a_i \qquad\text{s.t.}\quad \tilde A x+I a=\tilde b,\quad x\ge0,\ a\ge0 .
+\end{equation}
+The starting basis consists of all artificial variables: $B=I$ and $x_B=\tilde b\ge0$. An artificial variable is added to
+every row, also where a slack column could serve as a starting basic column. This costs a few extra pivots, but the
+construction is identical for every LP and the first basis matrix is always the identity.
+
+\textbf{Solution.} Problem \eqref{eq:aux} is solved as an ordinary standard-form LP with the routine of
+Section~\ref{sec:iter} until all reduced costs are nonnegative. Artificial variables are treated like all other
+variables and may re-enter the basis after leaving it, so the reported $w^*$ is the true optimal value of \eqref{eq:aux}
+(in Example~3, $a_5$ re-enters once and $w$ drops from 15 to its optimum 10).
+
+\subsection{Infeasibility test and certificate}\label{sec:infeas}
+
+Let $\tau=\tau_{\mathrm{feas}}\cdot\max(1,\|b\|_\infty)$. If $w^*>\tau$, the LP is infeasible; the solver reports $w^*$, the
+values of the artificial variables and a certificate. Let $\tilde y$ be the multiplier vector of the optimal Phase~I basis.
+The original columns have cost 0 in \eqref{eq:aux}, so their nonnegative reduced costs mean $\tilde A\T\tilde y\le0$, and $w^*=\tilde y\T\tilde b>0$.
+Going back to the original rows with $y_i=\sigma_i\tilde y_i$ gives
+\begin{equation}\label{eq:farkas}
+  A\T y\le0,\qquad b\T y=w^*>0 .
+\end{equation}
+If some $x\ge0$ satisfied $Ax=b$, then $0\ge(A\T y)\T x=y\T b>0$, a contradiction. A vector $y$ with \eqref{eq:farkas}
+therefore proves infeasibility (Farkas' lemma), and it can be checked without any reference to the simplex method.
+
+\subsection{From Phase I to Phase II: artificial variables that remain basic}\label{sec:transition}
+
+If $w^*\le\tau$, all artificial variables are zero, but some may still be basic. Let the artificial variable $a_k$ of row $k$
+occupy basis position $p$, and let $g\T$ be row $p$ of the current $B^{-1}$, where $B$ is the basis matrix of $[\tilde A\ |\ I]$.
+The solver computes $g\T\tilde A_j$ for all original columns $j=1,\dots,n$, which is row $p$ of $B^{-1}\tilde A$.
+
+\textbf{Case 1: pivot out.} If $|g\T\tilde A_j|>\tau_{\mathrm{rank}}$ for some nonbasic original variable, the one with the smallest
+index enters and $a_k$ leaves. Because $a_k=0$, the step length is 0 and the solution does not change; the pivot element may be negative.
+
+\textbf{Case 2: redundant row.} If $g\T\tilde A_j=0$ for every original column, three facts hold: $g\T\tilde A=0$;
+$g\T\tilde b=(B^{-1}\tilde b)_p$ is the value of $a_k$, which is 0; and the column $e_k$ of $a_k$ is column $p$ of $B$, so $B^{-1}e_k=e_p$, i.e.\ $g_k=1$. Hence
+\[
+  \sum_{i} g_i\,[\tilde A\ |\ \tilde b]_{i\cdot}=0,\qquad g_k=1 :
+\]
+row $k$ of the augmented system, \emph{including its right-hand side}, is a linear combination of the other rows.
+It is redundant, and deleting it does not change the feasible set. The solver removes row $k$ together with $a_k$; the
+remaining $m-1$ basic columns are still linearly independent on the remaining rows (expand $\det B$ along the column $e_k$), so they form a basis of the reduced system.
+
+\textbf{Inconsistent equalities.} If the left-hand sides are dependent but the right-hand sides do not satisfy the same
+combination ($g\T\tilde A=0$ and $g\T\tilde b\ne0$), the system has no solution. Then $a_k=g\T\tilde b>0$, so $w^*>0$ and the LP has
+already been reported infeasible in Section~\ref{sec:infeas}; such a row is never deleted. As a safeguard the code still tests
+$|g\T\tilde b|\le\tau$ before it removes a row.
+
+The two cases are repeated until no artificial variable is basic; then the artificial columns are dropped. For every
+removed row the dependence is reported for the original (not normalized) rows, $\lambda_i=\sigma_ig_i/(\sigma_kg_k)$,
+so that $\lambda\T A=0$, $\lambda\T b=0$ and $\lambda_k=1$; both residuals are printed.
+
+\subsection{Phase II and termination}\label{sec:status}
+
+Phase~II runs the same simplex routine on the reduced system with the original cost vector $c$, starting from the basis left by Phase~I.
+
+\textbf{Optimal.} If all $\cbar_j\ge0$, then $y\T=c_B\T B^{-1}$ satisfies $c-A\T y=\cbar\ge0$, so $y$ is feasible for the dual
+$\max\{b\T y: A\T y\le c\}$, and $c\T x=c_B\T B^{-1}b=y\T b$. By weak duality every feasible $x'$ has $c\T x'\ge b\T y=c\T x$, so $x$ is optimal.
+The solver maps $y$ back to the original rows (multiplied by $\sigma_i$, with 0 for removed rows) and checks, with the
+\emph{original} data including removed rows, $\|Ax-b\|_\infty$, $\min_jx_j$, $\min_j(c_j-y\T A_j)$ and $c\T x-b\T y$.
+
+\textbf{Unbounded.} If the entering variable $j$ has $\cbar_j<0$ and $u=B^{-1}A_j\le0$, let
+\[
+  d_j=1,\qquad d_{B(i)}=-u_i\ (i=1,\dots,m),\qquad \text{all other components }0 .
+\]
+Then $Ad=A_j-Bu=0$, $d\ge0$ and $c\T d=c_j-c_B\T u=\cbar_j<0$. The solver reports the current basic feasible solution $x^0$
+and the direction $d$, and checks the five conditions $Ax^0=b$, $x^0\ge0$, $Ad=0$, $d\ge0$, $c\T d<0$.
+
+Table~\ref{tab:status} lists the five termination statuses. The last two say only that the computation was inconclusive;
+they are never reported as infeasibility or unboundedness. The auxiliary problem is bounded below by 0, so an ``unbounded''
+Phase~I can only be a numerical artifact and is reported as a numerical failure.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Termination statuses}\label{tab:status}
+\begin{tabular}{@{}lp{0.74\linewidth}@{}}
+\toprule
+Status & Meaning and output\\
+\midrule
+\code{optimal} & Phase II ends at an optimal basic feasible solution; $x^*$, objective, final basis, reduced costs, dual vector and checks\\
+\code{unbounded} & feasible, objective unbounded below; feasible point $x^0$, direction $d$ and checks\\
+\code{infeasible} & Phase I optimum $w^*>\tau$; $w^*$, artificial values, Farkas vector and checks\\
+\code{iteration\_limit} & the pivot limit of a phase was reached\\
+\code{numerical\_failure} & singular or ill-conditioned basis matrix, or a clearly negative basic variable\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tolerances}\label{sec:tol}
+
+Table~\ref{tab:tol} lists all tolerances; they are defined in one place, the class \code{Tolerances}. The data of the
+examples are integers and the iterates are integers or fractions with denominator 2 or 3, so the floating-point error is of
+order $10^{-12}$, far below every tolerance, and the conclusions do not depend on the particular values. In the output,
+numbers smaller than $10^{-12}$ in absolute value are printed as 0.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Tolerances}\label{tab:tol}
+\begin{tabular}{@{}llp{0.68\linewidth}@{}}
+\toprule
+Tolerance & Value & Use\\
+\midrule
+$\tau_{\mathrm{feas}}$ & $10^{-8}$ & feasibility, scaled to $\tau=\tau_{\mathrm{feas}}\max(1,\|b\|_\infty)$: $w^*>\tau$ means infeasible; a basic variable below $-\tau$ is a numerical failure; final checks $\|Ax-b\|_\infty\le\tau$ and $x\ge-\tau$\\
+$\tau_{\mathrm{opt}}$ & $10^{-9}$ & reduced costs: $\cbar_j<-\tau_{\mathrm{opt}}$ is required to enter; optimal when all $\cbar_j\ge-\tau_{\mathrm{opt}}$\\
+$\tau_{\mathrm{piv}}$ & $10^{-9}$ & pivot eligibility: only rows with $u_i>\tau_{\mathrm{piv}}$ take part in the ratio test\\
+$\tau_{\mathrm{tie}}$ & $10^{-9}$ & ties: rows with ratio at most $\theta^*+\tau_{\mathrm{tie}}\max(1,|\theta^*|)$ are tied\\
+$\tau_{\mathrm{rank}}$ & $10^{-9}$ & rank decisions: $|g\T\tilde A_j|>\tau_{\mathrm{rank}}$ counts as nonzero when a basic artificial variable is treated; a row with no such entry is redundant\\
+condition limit & $10^{12}$ & a basis matrix with a larger 2-norm condition number, or one that cannot be inverted, is a numerical failure\\
+pivot limit & 5000 & maximum number of pivots per phase; reaching it gives \code{iteration\_limit}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Example 1: finite optimal solution}\label{sec:ex1}
+% ===========================================================================
+
+\subsection{Model and data}
+
+A furniture workshop makes eight products; $x_j$ is the weekly output of product $j$ (continuous). Carpentry is limited to
+600 hours per week. Finishing is bought on a take-or-pay basis, so exactly 400 hours per week must be used, which gives an equality.
+Contract~A requires at least 40 chairs and stools in total, contract~B at least 30 tables and desks. Three marketing rules
+concern bedroom furniture: at least 5 more dressers than beds, at most twice as many dressers as beds plus 10, and at most 30
+beds and dressers in total (market size). Weekly profit is maximized. Table~\ref{tab:ex1data} gives the data.
+
+\begin{table}[H]
+\centering\small
+\caption{Data of Example 1}\label{tab:ex1data}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & chairs & stools & tables & desks & bookcases & cabinets & beds & dressers\\
+ & $x_1$ & $x_2$ & $x_3$ & $x_4$ & $x_5$ & $x_6$ & $x_7$ & $x_8$\\
+\midrule
+Profit (\$ per unit) & 45 & 30 & 80 & 95 & 70 & 110 & 130 & 120\\
+Carpentry (hours per unit) & 2 & 1 & 4 & 5 & 3 & 6 & 7 & 6\\
+Finishing (hours per unit) & 1 & 1 & 2 & 3 & 2 & 3 & 4 & 4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{align*}
+\max\quad & 45x_1+30x_2+80x_3+95x_4+70x_5+110x_6+130x_7+120x_8\\
+\text{s.t.}\quad
+ & 2x_1+x_2+4x_3+5x_4+3x_5+6x_6+7x_7+6x_8\le 600 && \text{(1) carpentry}\\
+ & x_1+x_2+2x_3+3x_4+2x_5+3x_6+4x_7+4x_8= 400 && \text{(2) finishing (take-or-pay)}\\
+ & x_1+x_2\ge 40 && \text{(3) contract A}\\
+ & x_3+x_4\ge 30 && \text{(4) contract B}\\
+ & x_7-x_8\le -5 && \text{(5) dressers $\ge$ beds $+\,5$}\\
+ & -2x_7+x_8\le 10 && \text{(6) dressers $\le2\times$beds $+\,10$}\\
+ & x_7+x_8\le 30 && \text{(7) market size}\\
+ & x_1,\dots,x_8\ge 0 .
+\end{align*}
+
+The model has 8 original variables and 7 substantive constraints of all three types; the right-hand side of (5) is negative.
+
+\textbf{Expected outcome: a finite optimum.} The LP is feasible, for example $x=(0,320,30,0,0,0,0,5)$ satisfies every
+constraint (carpentry $320+120+30=470\le600$, finishing $320+60+20=400$). The feasible set is bounded, because every product
+needs at least one carpentry hour per unit and therefore $\sum_jx_j\le600$. A linear objective attains a finite optimum on a
+nonempty bounded feasible set; the point above has profit 12600, so the optimal profit is at least 12600.
+
+\subsection{Standard form}
+
+The objective becomes $\min c\T x$ with $c=-p$. Constraints (1), (5), (6), (7) receive slack variables, (3) and (4) surplus
+variables, and the equality (2) none, which gives $m=7$ rows and $n=14$ columns (Table~\ref{tab:ex1map}); $\rank A=7$.
+\[
+c=(-45,-30,-80,-95,-70,-110,-130,-120,\ 0,0,0,0,0,0),\qquad b=(600,\,400,\,40,\,30,\,-5,\,10,\,30).
+\]
+
+\begin{table}[H]
+\centering\small
+\caption{Example 1: correspondence between standard-form and original variables}\label{tab:ex1map}
+\begin{tabular}{@{}cll@{\hspace{3em}}cll@{}}
+\toprule
+Index & Name & Meaning & Index & Name & Meaning\\
+\midrule
+1--8 & $x_1,\dots,x_8$ & original variables & 12 & $s_5$ & slack of constraint (5)\\
+9 & $s_1$ & slack of constraint (1) & 13 & $s_6$ & slack of constraint (6)\\
+10 & $s_3$ & surplus of constraint (3) & 14 & $s_7$ & slack of constraint (7)\\
+11 & $s_4$ & surplus of constraint (4) & 15--21 & $a_1,\dots,a_7$ & artificial variables of Phase I\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Phase I}
+
+Only row~5 has a negative right-hand side; multiplied by $-1$ it reads $-x_7+x_8-s_5=5$. Seven artificial variables are
+added, the initial basis is $(a_1,\dots,a_7)$ and the initial auxiliary objective is $600+400+40+30+5+10+30=1115$.
+
+Tables~\ref{tab:ex1p1} and~\ref{tab:ex1p1rc} list all Phase~I iterations and their reduced costs. These conventions apply to
+all iteration tables of the report: ``pos.''\ is the row position of the leaving variable in the ordered basis; in the
+reduced-cost tables a dot marks a basic variable (reduced cost 0) and bold type marks the entering variable; non-integers are
+shown as fractions, except in the objective and step-length columns, which use two decimals. The basis and $x_B$ determine the
+primal vector (nonbasic variables are zero); the full vector of every iteration is stored in the CSV and log files of the example.
+
+\begin{table}[H]
+\caption{Example 1, Phase I iterations (auxiliary objective $w=\sum_ia_i$)}\label{tab:ex1p1}
+\itertable{ex1_iter_I}
+\end{table}
+
+\begin{table}[H]
+\caption{Example 1, Phase I reduced costs at every iteration}\label{tab:ex1p1rc}
+\rctable{ex1_rc_I}
+\end{table}
+
+After 9 pivots $w=0$ and all reduced costs are nonnegative. No artificial variable is basic, so Section~\ref{sec:transition}
+is not needed, and Phase~I ends at the basic feasible solution
+$x_2=\tfrac{130}{3}$, $x_4=30$, $x_5=\tfrac{220}{3}$, $x_7=\tfrac{20}{3}$, $x_8=\tfrac{70}{3}$, $s_3=\tfrac{10}{3}$, $s_5=\tfrac{35}{3}$ (all other variables 0).
+
+\subsection{Phase II}
+
+\begin{table}[H]
+\caption{Example 1, Phase II iterations (objective $c\T x$, the negative of the profit)}\label{tab:ex1p2}
+\itertable{ex1_iter_II}
+\end{table}
+
+\begin{table}[H]
+\caption{Example 1, Phase II reduced costs at every iteration}\label{tab:ex1p2rc}
+\rctable{ex1_rc_II}
+\end{table}
+
+The objective decreases from $-12950$ to $-14550$ in 4 pivots; at iteration~4 all reduced costs are nonnegative.
+
+\begin{keybox}
+\textbf{Status: optimal.} $x^*=(130,\,190,\,30,\,0,\,0,\,0,\,0,\,5)$: 130 chairs, 190 stools, 30 tables and 5 dressers per week.
+Standard-form objective $c\T x^*=-14550$, i.e.\ a maximum profit of \textbf{\$14550}.\\[3pt]
+Slack and surplus variables: $s_1=0,\ s_3=280,\ s_4=0,\ s_5=0,\ s_6=5,\ s_7=25$.\\[3pt]
+Final ordered basis: $(x_1,\,x_2,\,s_7,\,x_3,\,x_8,\,s_6,\,s_3)$ with $x_B=(130,190,25,30,5,5,280)$.\\[3pt]
+Final reduced costs: $\cbar_{x_4}=15,\ \cbar_{x_5}=5,\ \cbar_{x_6}=25,\ \cbar_{x_7}=65,\ \cbar_{s_1}=15,\ \cbar_{s_4}=10,\ \cbar_{s_5}=30$; zero for the seven basic variables.\\[3pt]
+Dual vector (one entry per original row): $y=(-15,\,-15,\,0,\,10,\,-30,\,0,\,0)$.
+\end{keybox}
+
+\subsection{Verification and optimality}
+
+\textbf{Primal feasibility.} Substituting $x^*$ into the seven original constraints gives
+\begin{center}\small
+\begin{tabular}{@{}ll@{\hspace{3.5em}}ll@{}}
+(1) & $2(130)+190+4(30)+6(5)=600\le600$ & (5) & $0-5=-5\le-5$\\
+(2) & $130+190+2(30)+4(5)=400$ & (6) & $-2(0)+5=5\le10$\\
+(3) & $130+190=320\ge40$ & (7) & $0+5=5\le30$\\
+(4) & $30+0=30\ge30$ & &
+\end{tabular}
+\end{center}
+All variables are nonnegative. With the standard-form data the program obtains $\|Ax^*-b\|_\infty=0$, against the threshold
+$\tau=10^{-8}\times600=6\times10^{-6}$, and $\min_jx^*_j=0$.
+
+\textbf{Objective.} $45(130)+30(190)+80(30)+120(5)=5850+5700+2400+600=14550$.
+
+\textbf{Nonnegative reduced costs.} Table~\ref{tab:ex1rc} recomputes $\cbar_j=c_j-y\T A_j$ from the original data and $y$;
+for instance $\cbar_{x_7}=-130-[7(-15)+4(-15)+1(-30)]=65$. The smallest reduced cost is 0, so $\cbar_j\ge-\tau_{\mathrm{opt}}$ holds for all $j$.
+
+\begin{table}[H]
+\centering
+\caption{Example 1: reduced costs at the optimum, recomputed from the original data}\label{tab:ex1rc}
+{\footnotesize\setlength{\tabcolsep}{3.6pt}\input{tables/ex1_rccheck}}
+\end{table}
+
+\textbf{Dual objective.} $b\T y=600(-15)+400(-15)+30(10)+(-5)(-30)=-14550=c\T x^*$; the duality gap is 0.
+
+\textbf{Why $x^*$ is optimal.} Table~\ref{tab:ex1rc} shows $c-A\T y\ge0$, so $y$ is feasible for the dual problem
+$\max\{b\T y:A\T y\le c\}$. Every feasible $x$ satisfies $c\T x\ge(A\T y)\T x=y\T b=-14550$, and $x^*$ is feasible and attains
+this value. Hence $x^*$ is optimal and no production plan has a profit above 14550. Complementary slackness is visible in the
+table: $\cbar_j=0$ whenever $x^*_j>0$. The optimum is also unique, since the final basic feasible solution is nondegenerate
+and every nonbasic reduced cost is strictly positive.
+
+% ===========================================================================
+\section{Example 2: unbounded objective}\label{sec:ex2}
+% ===========================================================================
+
+\subsection{Model: two modifications of Example 1}
+
+\begin{enumerate}
+  \item Beds and dressers are outsourced. They no longer use in-house carpentry or finishing hours, so the coefficients of
+        $x_7$ and $x_8$ in constraints (1) and (2) become 0, and after the supplier is paid their unit profits drop to 40 and 35.
+  \item The market-size constraint (7), $x_7+x_8\le30$, is dropped, because the planner assumes that the supplier has unlimited capacity.
+\end{enumerate}
+
+All other data are those of Example~1. The modified model has 8 original variables and 6 substantive constraints:
+\begin{align*}
+\max\quad & 45x_1+30x_2+80x_3+95x_4+70x_5+110x_6+40x_7+35x_8\\
+\text{s.t.}\quad
+ & 2x_1+x_2+4x_3+5x_4+3x_5+6x_6\le 600 && \text{(1) carpentry}\\
+ & x_1+x_2+2x_3+3x_4+2x_5+3x_6= 400 && \text{(2) finishing}\\
+ & x_1+x_2\ge 40 && \text{(3) contract A}\\
+ & x_3+x_4\ge 30 && \text{(4) contract B}\\
+ & x_7-x_8\le -5 && \text{(5) dressers $\ge$ beds $+\,5$}\\
+ & -2x_7+x_8\le 10 && \text{(6) dressers $\le2\times$beds $+\,10$}\\
+ & x_1,\dots,x_8\ge 0 .
+\end{align*}
+
+\textbf{Expected outcome: feasible and unbounded.} After the modification $x_7$ and $x_8$ appear only in (5) and (6), which
+together read $x_7+5\le x_8\le2x_7+10$. With $x_7=t$ and $x_8=2t+10$ both hold for every $t\ge0$, and the profit grows by
+$40+2\times35=110$ per unit of $t$; nothing limits $t$. The LP is feasible, for example $x=(0,340,30,0,0,0,0,5)$
+(carpentry $340+120=460\le600$, finishing $340+60=400$).
+
+\subsection{Standard form}
+
+$m=6$ rows and $n=13$ columns: indices 1--8 are the original variables, $9=s_1$ (slack of (1)), $10=s_3$ and $11=s_4$
+(surplus of (3) and (4)), $12=s_5$ and $13=s_6$ (slack of (5) and (6)); the artificial variables $a_1,\dots,a_6$ have indices 14--19.
+\[
+c=(-45,-30,-80,-95,-70,-110,-40,-35,\ 0,0,0,0,0),\qquad b=(600,\,400,\,40,\,30,\,-5,\,10),
+\]
+{\small
+\begin{align*}
+\text{row 1:}\ & 2x_1+x_2+4x_3+5x_4+3x_5+6x_6+s_1=600 & \text{row 4:}\ & x_3+x_4-s_4=30\\
+\text{row 2:}\ & x_1+x_2+2x_3+3x_4+2x_5+3x_6=400 & \text{row 5:}\ & x_7-x_8+s_5=-5\\
+\text{row 3:}\ & x_1+x_2-s_3=40 & \text{row 6:}\ & -2x_7+x_8+s_6=10
+\end{align*}}%
+$\rank A=6$. In Phase~I row~5 is multiplied by $-1$.
+
+\subsection{Iterations}
+
+\begin{table}[H]
+\caption{Example 2, Phase I iterations}\label{tab:ex2p1}
+\itertable{ex2_iter_I}
+\end{table}
+
+\begin{table}[H]
+\caption{Example 2, Phase I reduced costs at every iteration}\label{tab:ex2p1rc}
+\rctable{ex2_rc_I}
+\end{table}
+
+Phase~I reaches $w^*=0$ after 7 pivots with no artificial variable in the basis, so the LP is feasible.
+
+\begin{table}[H]
+\caption{Example 2, Phase II iterations}\label{tab:ex2p2}
+\itertable{ex2_iter_II}
+\end{table}
+
+\begin{table}[H]
+\caption{Example 2, Phase II reduced costs at every iteration}\label{tab:ex2p2rc}
+\rctable{ex2_rc_II}
+\end{table}
+
+At Phase~II iteration~1 the reduced costs of $x_7$ ($-110$) and $s_3$ ($-15$) are negative, and Bland's rule selects $x_7$.
+The basis is $(x_5,x_2,x_3,x_4,x_8,s_5)$ and
+\[
+u=B^{-1}A_7=(0,\,0,\,0,\,0,\,-2,\,-1) .
+\]
+No component exceeds $\tau_{\mathrm{piv}}$, the ratio test has no candidate, $\theta^*=+\infty$, and the solver reports an unbounded LP.
+
+\subsection{Result: feasible point and recession direction}
+
+The current basic feasible solution is the feasible point $x^0$. The direction $d$ is built as in Section~\ref{sec:status}:
+the entering component is 1 and the basic components are $-u$. Positions 5 and 6 of the basis hold $x_8$ and $s_5$, hence $d_8=2$ and $d_{12}=1$.
+
+\begin{keybox}
+\textbf{Status: unbounded.}\\[3pt]
+Feasible point $x^0=(0,\,40,\,10,\,20,\,140,\,0,\,0,\,10\ |\ 0,\,0,\,0,\,5,\,0)$, i.e.\
+$x_2=40,\ x_3=10,\ x_4=20,\ x_5=140,\ x_8=10,\ s_5=5$ and all other variables 0; $c\T x^0=-14050$.\\[3pt]
+Recession direction $d=(0,\,0,\,0,\,0,\,0,\,0,\,1,\,2\ |\ 0,\,0,\,0,\,1,\,0)$, i.e.\ $d_7=1,\ d_8=2,\ d_{12}=1$ and all other components 0; $c\T d=-110$.
+\end{keybox}
+
+\subsection{Recession cone}
+
+The feasible set $P=\{x:Ax=b,\ x\ge0\}$ is nonempty and its recession cone is $\rec(P)=\{d:Ad=0,\ d\ge0\}$. With the data of Example~2:
+{\small
+\begin{align*}
+\text{row 1:}\ & 2d_1+d_2+4d_3+5d_4+3d_5+6d_6+d_9=0 & \text{row 4:}\ & d_3+d_4-d_{11}=0\\
+\text{row 2:}\ & d_1+d_2+2d_3+3d_4+2d_5+3d_6=0 & \text{row 5:}\ & d_7-d_8+d_{12}=0\\
+\text{row 3:}\ & d_1+d_2-d_{10}=0 & \text{row 6:}\ & -2d_7+d_8+d_{13}=0\\
+ & d_j\ge0,\quad j=1,\dots,13 .
+\end{align*}}%
+These conditions can be solved directly. All coefficients of row~1 are positive and $d\ge0$, so $d_1=\dots=d_6=d_9=0$; rows~3
+and~4 then give $d_{10}=d_{11}=0$. Rows~5 and~6 leave $d_{12}=d_8-d_7\ge0$ and $d_{13}=2d_7-d_8\ge0$, i.e.\ $d_7\le d_8\le2d_7$.
+The recession cone is therefore two-dimensional and generated by the extreme rays
+\[
+r^1=e_7+2e_8+e_{12}\quad(d_8=2d_7),\qquad r^2=e_7+e_8+e_{13}\quad(d_8=d_7) .
+\]
+The direction found by the simplex method is $d=r^1$. The objective decreases along both rays ($c\T r^1=-110$, $c\T r^2=-75$).
+
+\subsection{Verification}
+
+Table~\ref{tab:ex2check} checks $Ax^0=b$ and $Ad=0$ row by row.
+
+\begin{table}[H]
+\centering\small
+\caption{Example 2: row-by-row check of $Ax^0=b$ and $Ad=0$}\label{tab:ex2check}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Row & $A_{i\cdot}x^0$ and $b_i$ & $A_{i\cdot}d$\\
+\midrule
+1 & $40+4(10)+5(20)+3(140)+0=600$ & $0$ ($d_1,\dots,d_6,d_9$ are all 0)\\
+2 & $40+2(10)+3(20)+2(140)=400$ & $0$\\
+3 & $0+40-0=40$ & $0$\\
+4 & $10+20-0=30$ & $0$\\
+5 & $0-10+5=-5$ & $1-2+1=0$\\
+6 & $-2(0)+10+0=10$ & $-2(1)+2+0=0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All components of $x^0$ and $d$ are nonnegative, and $c\T d=-40(1)-35(2)=-110<0$. The values printed by the program are
+$\|Ax^0-b\|_\infty=9.1\times10^{-13}$, $\|Ad\|_\infty=0$, $\min_jx^0_j=0$, $\min_jd_j=0$ and $c\T d=-110$: all five conditions hold.
+
+\textbf{Meaning of the conditions.} $Ax^0=b$ and $x^0\ge0$ say that $x^0$ is feasible, so $P$ is nonempty. $Ad=0$ and
+$d\ge0$ say that $d\in\rec(P)$: for every $t\ge0$,
+\[
+A(x^0+td)=Ax^0+t\,Ad=b,\qquad x^0+td\ge0 ,
+\]
+the first because $Ad=0$ and the second because $x^0$, $d$ and $t$ are nonnegative. The whole ray $\{x^0+td:t\ge0\}$ is
+therefore feasible. Along it the objective is
+\[
+c\T(x^0+td)=c\T x^0+t\,c\T d=-14050-110\,t ,
+\]
+which tends to $-\infty$ as $t\to+\infty$ because $c\T d<0$. The standard-form minimum is unbounded below, and the profit
+$14050+110\,t$ of the original model is unbounded above: every additional outsourced bed together with two dressers keeps
+constraint (6) tight, adds one unit of slack to (5) and adds 110 to the profit.
+
+% ===========================================================================
+\section{Example 3: infeasible LP}\label{sec:ex3}
+% ===========================================================================
+
+\subsection{Model: one modification of Example 1}
+
+Example~3 differs from Example~1 in a single number: the minimum quantity of contract~A is raised from 40 to 350, so that
+constraint (3) becomes $x_1+x_2\ge350$. The objective and the other six constraints are unchanged (Section~\ref{sec:ex1});
+the model still has 8 original variables and 7 substantive constraints.
+
+\textbf{Expected outcome: infeasible,} because the finishing hours do not suffice. Each constraint can be satisfied on
+its own, but three requirements together exceed 400 hours: the 350 chairs or stools of contract~A need at least 1 finishing
+hour each (350 hours), the 30 tables or desks of contract~B at least 2 hours each (60 hours), and constraint (5) forces at
+least 5 dressers at 4 hours each (20 hours). The total is at least $430>400$, while constraint (2) requires exactly 400.
+
+\subsection{Phase I}
+
+The standard form has the structure of Example~1 ($m=7$, $n=14$, Table~\ref{tab:ex1map}); only $b_3$ differs:
+$b=(600,\,400,\,350,\,30,\,-5,\,10,\,30)$. Row~5 is multiplied by $-1$ and one artificial variable is added to every row.
+
+\begin{table}[H]
+\caption{Example 3, Phase I iterations}\label{tab:ex3p1}
+\itertable{ex3_iter_I}
+\end{table}
+
+\begin{table}[H]
+\caption{Example 3, Phase I reduced costs at every iteration}\label{tab:ex3p1rc}
+\rctable{ex3_rc_I}
+\end{table}
+
+At iteration~6 the artificial variable $a_5$, which left the basis at iteration~3, has reduced cost $-1$ while all original
+variables have nonnegative reduced costs, and it re-enters; $w$ drops from 15 to 10. At iteration~7 all reduced costs are
+nonnegative: Phase~I is at its optimum with $w^*=10>0$.
+
+\begin{keybox}
+\textbf{Status: infeasible.}\\[3pt]
+Phase I optimal objective value $w^*=10$, far above the threshold $\tau=10^{-8}\times600=6\times10^{-6}$.\\[3pt]
+Artificial variables: $a_1=0,\ a_2=0,\ a_3=0,\ a_4=5,\ a_5=5,\ a_6=0,\ a_7=0$.\\[3pt]
+Phase I optimal ordered basis: $(x_1,\,x_3,\,x_2,\,a_4,\,a_5,\,s_6,\,s_7)$ with $x_B=(150,\,25,\,200,\,5,\,5,\,10,\,30)$.\\[3pt]
+Infeasibility certificate (one entry per original row): $y=(0,\,-\tfrac12,\,\tfrac12,\,1,\,-1,\,0,\,0)$.
+\end{keybox}
+
+The value $w^*=10$ means that the constraint violations add up to at least 10 for every production plan. The best
+compromise found by Phase~I is 150 chairs, 200 stools and 25 tables: contract~B is short by 5 units ($a_4=5$), constraint (5)
+is short by 5 dressers ($a_5=5$), and all other constraints hold.
+
+\subsection{Why no feasible solution exists}
+
+Combine the standard-form equations with the multipliers $y$, i.e.\ $-\tfrac12\times$row~2 $+\tfrac12\times$row~3 $+$ row~4 $-$ row~5:
+{\small
+\begin{align*}
+&-\tfrac12\,(x_1+x_2+2x_3+3x_4+2x_5+3x_6+4x_7+4x_8)+\tfrac12\,(x_1+x_2-s_3)+(x_3+x_4-s_4)-(x_7-x_8+s_5)\\
+&\qquad=-\tfrac12(400)+\tfrac12(350)+30-(-5) .
+\end{align*}}%
+After simplification, every $x$ with $Ax=b$ must satisfy
+\begin{equation}\label{eq:ex3farkas}
+-\tfrac12x_4-x_5-\tfrac32x_6-3x_7-x_8-\tfrac12s_3-s_4-s_5=10 .
+\end{equation}
+No coefficient on the left is positive, so the left-hand side is at most 0 for $x\ge0$ and cannot equal 10. Hence no point
+satisfies both $Ax=b$ and $x\ge0$. This is the Farkas certificate \eqref{eq:farkas}; the two conditions checked numerically by the program are
+\[
+A\T y=(0,\,0,\,0,\,-\tfrac12,\,-1,\,-\tfrac32,\,-3,\,-1,\,0,\,-\tfrac12,\,-1,\,-1,\,0,\,0)\le0,\qquad b\T y=10>0 ,
+\]
+where the entries of $A\T y$ are the coefficients of \eqref{eq:ex3farkas} and $b\T y$ equals $w^*$.
+
+% ===========================================================================
+\section{Example 4: dependent equality constraints}\label{sec:ex4}
+% ===========================================================================
+
+\subsection{Model and data}
+
+Two plants supply three warehouses. $x_1,x_2,x_3$ are the shipments from plant~1 to warehouses 1, 2, 3, $x_4,x_5,x_6$ those
+from plant~2, and $x_7$, $x_8$ are the outputs of the two plants. Each plant ships exactly what it produces, and each warehouse
+receives exactly its demand (40, 50, 30). The plants share a raw material (3 tons per unit at plant~1, 2 tons per unit at
+plant~2, 320 tons available), and to balance the workload plant~1 may produce at most 20 units more than plant~2. The sum of
+production cost (20 and 26 per unit) and shipping cost is minimized. In addition, the planner writes down the aggregate plan
+``total output equals total demand, 120''. This equality is implied by the five balance equations, and it is what makes the
+equality matrix rank deficient.
+
+\begin{align*}
+\min\quad & 4x_1+6x_2+9x_3+5x_4+3x_5+4x_6+20x_7+26x_8\\
+\text{s.t.}\quad
+ & x_1+x_2+x_3-x_7=0 && \text{(1) shipments of plant 1 = output}\\
+ & x_4+x_5+x_6-x_8=0 && \text{(2) shipments of plant 2 = output}\\
+ & x_1+x_4=40 && \text{(3) demand of warehouse 1}\\
+ & x_2+x_5=50 && \text{(4) demand of warehouse 2}\\
+ & x_3+x_6=30 && \text{(5) demand of warehouse 3}\\
+ & x_7+x_8=120 && \text{(6) aggregate plan}\\
+ & 3x_7+2x_8\le 320 && \text{(7) raw material}\\
+ & x_7-x_8\le 20 && \text{(8) workload balance}\\
+ & x_1,\dots,x_8\ge 0 .
+\end{align*}
+
+The model has 8 original variables and 8 substantive constraints (6 equalities and 2 inequalities).
+
+\textbf{Expected outcome: a finite optimum, with a rank-deficient equality matrix.} Feasible: both plants produce 60 units,
+plant~1 ships 40 and 20 units to warehouses 1 and 2, plant~2 ships 30 units each to warehouses 2 and 3; the raw material used is
+$180+120=300\le320$ and the output difference is 0. Bounded: no shipment exceeds the demand of its warehouse and no output
+exceeds 120. Rank deficient: (1) plus (2) says that total shipments equal total output, (3) plus (4) plus (5) says that total
+shipments equal 120, and together they give (6). The solver should detect and remove one redundant equality after Phase~I and
+then find the optimum.
+
+\subsection{Standard form and the dependence among the rows}
+
+Constraints (7) and (8) receive the slack variables $s_7$ (index 9) and $s_8$ (index 10), which gives $m=8$ and $n=10$; the
+artificial variables $a_1,\dots,a_8$ have indices 11--18. The cost vector is $c=(4,6,9,5,3,4,20,26,0,0)$ and the augmented matrix is
+\[
+[\,A\ |\ b\,]=
+\left[\begin{array}{rrrrrrrrrr|r}
+ 1&1&1&0&0&0&-1&0&0&0&0\\
+ 0&0&0&1&1&1&0&-1&0&0&0\\
+ 1&0&0&1&0&0&0&0&0&0&40\\
+ 0&1&0&0&1&0&0&0&0&0&50\\
+ 0&0&1&0&0&1&0&0&0&0&30\\
+ 0&0&0&0&0&0&1&1&0&0&120\\
+ 0&0&0&0&0&0&3&2&1&0&320\\
+ 0&0&0&0&0&0&1&-1&0&1&20
+\end{array}\right]
+\begin{array}{l}
+\text{row 1}\\ \text{row 2}\\ \text{row 3}\\ \text{row 4}\\ \text{row 5}\\ \text{row 6}\\ \text{row 7}\\ \text{row 8}
+\end{array}
+\]
+with the columns in the order $x_1,\dots,x_8,s_7,s_8$. $A$ has 8 rows but $\rank A=7$. The dependence among the rows is
+\begin{equation}\label{eq:ex4dep}
+\text{row 1}+\text{row 2}-\text{row 3}-\text{row 4}-\text{row 5}+\text{row 6}=0 ,
+\end{equation}
+and it holds for the right-hand sides as well:
+\begin{align*}
+\text{left:}\ &(x_1+x_2+x_3-x_7)+(x_4+x_5+x_6-x_8)-(x_1+x_4)-(x_2+x_5)-(x_3+x_6)+(x_7+x_8)\equiv0 ,\\
+\text{right:}\ &0+0-40-50-30+120=0 .
+\end{align*}
+Row~6 therefore equals $-$row~1 $-$ row~2 $+$ row~3 $+$ row~4 $+$ row~5, right-hand side included. Rows~7 and~8 each contain a
+slack variable that appears in no other row, so they cannot take part in any dependence.
+
+\subsection{Phase I}
+
+No right-hand side is negative, so no row is normalized. Eight artificial variables are added and the initial auxiliary
+objective is $0+0+40+50+30+120+320+20=580$.
+
+\begin{table}[H]
+\caption{Example 4, Phase I iterations}\label{tab:ex4p1}
+\itertable{ex4_iter_I}
+\end{table}
+
+\begin{table}[H]
+\caption{Example 4, Phase I reduced costs at every iteration}\label{tab:ex4p1rc}
+\rctable{ex4_rc_I}
+\end{table}
+
+The example is degenerate. Rows~1 and~2 have right-hand side 0, so iterations~0 and~1 have step length 0: the basis changes
+while the solution and the objective do not. At iteration~6, when $x_5$ enters, $a_5$ and $a_6$ tie with ratio 10; by Bland's
+rule $a_5$, which has the smaller index, leaves, and $a_6$ stays in the basis at value 0. At iteration~8 all reduced costs are
+nonnegative and $w^*=0$, so the LP is feasible, but $a_6$ is still basic, in position 6, at value 0.
+
+\subsection{Detection and removal of the redundant equality}
+
+Following Section~\ref{sec:transition}, the solver takes row~6 of the current $B^{-1}$,
+\[
+g\T=(1,\,1,\,-1,\,-1,\,-1,\,1,\,0,\,0) ,
+\]
+and computes $g\T A_j$ for $j=1,\dots,10$. All ten values are 0, so no original variable can replace $a_6$. Moreover
+$g\T b=0$ (it is the value of $a_6$) and $g_6=1$. This is exactly \eqref{eq:ex4dep}: the multipliers found by the program
+coincide with the dependence written down by hand. The two residuals printed by the program are $\max_j|\lambda\T A_j|=0$ and $\lambda\T b=0$.
+
+The solver therefore declares \textbf{row~6 (the aggregate plan $x_7+x_8=120$) redundant} and removes it together with $a_6$.
+Left- and right-hand side satisfy the same linear combination, so the feasible set is unchanged. The reduced system has 7 rows and rank 7:
+\begin{align*}
+\text{row 1:}\ & x_1+x_2+x_3-x_7=0 &\qquad \text{row 5:}\ & x_3+x_6=30\\
+\text{row 2:}\ & x_4+x_5+x_6-x_8=0 & \text{row 7:}\ & 3x_7+2x_8+s_7=320\\
+\text{row 3:}\ & x_1+x_4=40 & \text{row 8:}\ & x_7-x_8+s_8=20\\
+\text{row 4:}\ & x_2+x_5=50
+\end{align*}
+The basis changes from $(x_3,x_4,x_8,x_2,x_5,a_6,s_7,x_7)$ to $(x_3,x_4,x_8,x_2,x_5,s_7,x_7)$; the order of the other positions is kept.
+
+\subsection{Phase II}
+
+\begin{table}[H]
+\caption{Example 4, Phase II iterations (reduced system, 7 rows)}\label{tab:ex4p2}
+\itertable{ex4_iter_II}
+\end{table}
+
+\begin{table}[H]
+\caption{Example 4, Phase II reduced costs at every iteration}\label{tab:ex4p2rc}
+\rctable{ex4_rc_II}
+\end{table}
+
+Iteration~0 shows Bland's leaving rule at work. When $x_1$ enters, $u=(0,1,0,1,-1,0,0)$, and row~2 ($x_4=40$) and row~4
+($x_2=40$) tie with ratio 40. By variable index $x_2$ leaves, although $x_4$ is in the earlier row. The tie leaves $x_4$ basic
+at value 0, so iteration~1 is a degenerate pivot with step length 0 and the objective stays at 3280; the optimum is reached at iteration~3.
+
+\begin{keybox}
+\textbf{Status: optimal} (after the redundant equality, row~6, was removed).\\[3pt]
+$x^*=(40,\,30,\,0,\,0,\,20,\,30,\,70,\,50)$: plant~1 produces 70 units and ships 40 and 30 to warehouses 1 and 2; plant~2 produces 50
+units and ships 20 and 30 to warehouses 2 and 3. Minimum total cost \textbf{\$3220}. Slack variables $s_7=10$, $s_8=0$.\\[3pt]
+Final ordered basis: $(x_2,\,x_6,\,x_8,\,x_1,\,x_5,\,s_7,\,x_7)$ with $x_B=(30,30,50,40,20,10,70)$.\\[3pt]
+Final reduced costs: $\cbar_{x_3}=2,\ \cbar_{x_4}=4,\ \cbar_{s_8}=\tfrac32$; all others 0.\\[3pt]
+Dual vector $y=(-21.5,\,-24.5,\,25.5,\,27.5,\,28.5,\,0,\,0,\,-1.5)$, with one entry per original row and 0 for the removed row~6.
+\end{keybox}
+
+\subsection{Verification}
+
+\textbf{Primal feasibility, including the removed row.} Substituting $x^*$ into the eight original constraints gives
+\begin{center}\small
+\begin{tabular}{@{}ll@{\hspace{3.5em}}ll@{}}
+(1) & $40+30+0-70=0$ & (5) & $0+30=30$\\
+(2) & $0+20+30-50=0$ & (6) & $70+50=120$ \ (the removed row holds as well)\\
+(3) & $40+0=40$ & (7) & $3(70)+2(50)=310\le320$\\
+(4) & $30+20=50$ & (8) & $70-50=20\le20$
+\end{tabular}
+\end{center}
+The program checks all 8 original rows, not only the 7 rows of the reduced system: $\|Ax^*-b\|_\infty=0$ and $\min_jx^*_j=0$.
+
+\textbf{Objective.} $4(40)+6(30)+3(20)+4(30)+20(70)+26(50)=160+180+60+120+1400+1300=3220$.
+
+\textbf{Reduced costs and dual objective.} The reduced costs recomputed from the original data (Table~\ref{tab:ex4rc}) are
+all nonnegative, and $b\T y=40(25.5)+50(27.5)+30(28.5)+20(-1.5)=3220=c\T x^*$. The weak-duality argument of Example~1 shows that
+$x^*$ is optimal. The final basic feasible solution is nondegenerate and the nonbasic reduced costs are strictly positive, so the optimum is unique.
+
+\begin{table}[H]
+\centering
+\caption{Example 4: reduced costs at the optimum, recomputed from the original data}\label{tab:ex4rc}
+{\footnotesize\setlength{\tabcolsep}{5pt}\input{tables/ex4_rccheck}}
+\end{table}
+
+\textbf{Dual solution and comparison with the commercial solver.} Because the rows are dependent, the dual solution is not
+unique: with $\lambda=(1,1,-1,-1,-1,1,0,0)$ from \eqref{eq:ex4dep}, $\lambda\T A=0$ and $\lambda\T b=0$, so $y+t\lambda$ is dual
+feasible with the same objective value for every real $t$; the program reports the one with $y_6=0$. The original
+rank-deficient model with all 8 constraints was given directly to Gurobi (Section~\ref{sec:gurobi}). Gurobi returns
+\code{OPTIMAL} with the same optimal value 3220 and the same $x^*$; its dual values are $(7,4,-3,-1,0,28.5,0,-1.5)=y+28.5\,\lambda$.
+
+% ===========================================================================
+\section{Additional tests}\label{sec:extra}
+% ===========================================================================
+
+The four required examples do not reach every branch of the solver: none of them needs a basic artificial variable to be
+pivoted out, and none has dependent equalities with inconsistent right-hand sides. Three additional LPs, run by
+\code{extra\_tests.py}, cover these branches and the behavior under degeneracy (Table~\ref{tab:extra}). The data of Test~A are in
+\code{data/extra\_transshipment.json}; Tests~B and~C are defined in the script. All three were also solved with Gurobi (Section~\ref{sec:gurobi}).
+
+\begin{table}[H]
+\centering\small
+\caption{Additional tests}\label{tab:extra}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.63\linewidth}@{}}
+\toprule
+Test & LP & Branch exercised and result\\
+\midrule
+A & Transshipment network with 8 variables and 8 constraints, $\rank A=7$ &
+    Phase~I ends with $w^*=0$ and \emph{two} artificial variables basic at value 0. $a_5$ is pivoted out ($x_6$ enters, pivot element $-1$, step length 0);
+    for $a_7$ the row of $B^{-1}\tilde A$ is zero, so row~7 is redundant and is removed. Result: optimal, cost 840, $x^*=(50,20,0,50,50,0,40,30)$.\\
+\addlinespace
+B & Example~4 with the right-hand side of the aggregate plan changed from 120 to 125 &
+    The left-hand sides still satisfy \eqref{eq:ex4dep}, but the right-hand sides give $0+0-40-50-30+125=5\ne0$. The solver reports
+    \code{infeasible} with $w^*=5$ and $a_6=5$ and removes no row. Its Farkas vector $y=(1,1,-1,-1,-1,1,0,0)$ is the multiplier vector of the dependence: the eight equations combine to $0=5$.\\
+\addlinespace
+C & Beale's cycling example \cite{beale} (3 rows, 7 variables) &
+    From the slack basis the largest-coefficient entering rule returns to its starting basis after 6 pivots (a cycle). The solver's routine with Bland's rule
+    makes four degenerate pivots and then terminates after 6 pivots at the optimal value $-\tfrac54$, with $x^*=(\tfrac34,0,0,1,0,1,0)$.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Verification}\label{sec:verify}
+% ===========================================================================
+
+\subsection{Exact rational check of the certificates}
+
+The script \code{verify\_certificates.py} calls no simplex code. It reads the data files and the numbers reported by the
+solver, converts them to fractions and checks every certificate in exact arithmetic with Python's \code{fractions} module.
+A certificate is a proof in itself, so this check does not depend on the correctness of the solver. All conditions of
+Table~\ref{tab:exact} hold exactly, not merely within a tolerance.
+
+\begin{table}[H]
+\centering\small
+\caption{Conditions verified in exact rational arithmetic}\label{tab:exact}
+\begin{tabular}{@{}cp{0.76\linewidth}c@{}}
+\toprule
+Ex. & Conditions & Result\\
+\midrule
+1 & $Ax^*=b$; $x^*\ge0$; $c-A\T y\ge0$; $c\T x^*=b\T y=-14550$; complementary slackness & all hold\\
+2 & $Ax^0=b$; $x^0\ge0$; $Ad=0$; $d\ge0$; $c\T d=-110<0$ & all hold\\
+3 & $A\T y\le0$; $b\T y=10>0$; $b\T y$ equals the Phase I optimum & all hold\\
+4 & $Ax^*=b$ (all 8 original rows); $x^*\ge0$; $c-A\T y\ge0$; $c\T x^*=b\T y=3220$; complementary slackness; $\lambda\T A=0$, $\lambda\T b=0$, $\lambda_6=1$ & all hold\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Random cross-check}
+
+During development the solver was also compared with the open-source solver HiGHS (through SciPy) on 20000 random
+standard-form LPs with integer data, including unbounded, infeasible and rank-deficient instances
+(\code{crosscheck\_highs.py}). The status agreed on all 20000 LPs (12743 optimal, 3845 unbounded, 3412 infeasible), the
+optimal values agreed to a relative difference of order $10^{-12}$, and every ray and Farkas vector returned by the solver
+was valid. In these runs 11817 redundant rows were removed and 1598 artificial variables were pivoted out, so both cases
+of Section~\ref{sec:transition} were exercised many times. HiGHS is not a commercial solver; the required
+commercial-solver verification follows.
+
+\subsection{Commercial solver: Gurobi}\label{sec:gurobi}
+
+The separate script \code{gurobi\_verify.py} imports no simplex code. It reads the same data files and gives every LP to
+Gurobi in its \emph{original} form: original variables, original ``$\le$'', ``$\ge$'' and ``$=$'' constraints and the
+original maximization or minimization, not the standard form. Example~4 keeps all 8 constraints, including the redundant
+equality. Besides the four required examples the three additional tests are solved, 7 LPs in total. The script then reads
+the result files written by \code{run\_all.py} and \code{extra\_tests.py} and compares. Tables~\ref{tab:gurobienv}
+and~\ref{tab:gurobiparam} give the solver, the invocation and the settings.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Commercial solver, environment and invocation}\label{tab:gurobienv}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.78\linewidth}@{}}
+\toprule
+Solver & Gurobi Optimizer 14.0.0 (version string in the solver log: \code{version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G342)})\\
+Interface & Python interface \code{gurobipy} 14.0.0, Python 3.14.7\\
+License & restricted license that comes with \code{pip install gurobipy} (log: \code{Restricted license - for non-production use only});
+          the 7 models have at most 8 variables and 8 constraints, within its size limit\\
+Platform & macOS 26.7.3, Apple M5 Pro (arm64); run on 8 December 2026\\
+Invocation & \code{python run\_all.py -{}-quiet}, \code{python extra\_tests.py}, \code{python gurobi\_verify.py}, in this order;
+          the first two commands write the result files used in the comparison, the third calls Gurobi\\
+Output files & \code{gurobi\_verify\_log.txt} (everything the script prints), \code{gurobi\_summary.txt}, \code{gurobi\_results.json},
+          \code{gurobi\_solver\_log.txt} (Gurobi's own log) and \code{gurobi\_<name>.lp} (each model as given to Gurobi)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htb]
+\centering\small
+\caption{Gurobi parameter settings; all other parameters keep their default values, in particular \code{FeasibilityTol} $=$ \code{OptimalityTol} $=10^{-6}$}\label{tab:gurobiparam}
+\begin{tabular}{@{}lcc>{\raggedright\arraybackslash}p{0.58\linewidth}@{}}
+\toprule
+Parameter & Value & Default & Purpose\\
+\midrule
+\code{Method} & 0 & $-1$ & primal simplex (by default Gurobi chooses the algorithm)\\
+\code{Presolve} & 0 & $-1$ & presolve off: the simplex code receives the model exactly as written, so the redundant equality of Example~4 is not removed beforehand\\
+\code{InfUnbdInfo} & 1 & 0 & compute the unbounded ray (\code{UnbdRay}) and the infeasibility certificate (\code{FarkasDual}, \code{FarkasProof})\\
+\code{DualReductions} & 0 & 1 & return \code{INFEASIBLE} or \code{UNBOUNDED} and never the undecided status \code{INF\_OR\_UNBD}\\
+\code{LogToConsole}, \code{LogFile} & \multicolumn{2}{c}{--} & logging only: nothing on the screen, everything in \code{gurobi\_solver\_log.txt}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Returned status and comparison.} Table~\ref{tab:gurobi} lists the conclusions of both solvers; objective values are
+in the original sense of each model (profit for Examples~1--3, cost for the others). The status agrees on all 7 LPs. For
+the 4 LPs with an optimal solution the objective values differ by 0 and every component of $x^*$ is identical. The iteration
+counts are Gurobi's own and are not comparable with the pivot counts of Table~\ref{tab:summary}, because Gurobi uses its own starting basis and pricing rule.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Two-phase simplex solver versus Gurobi}\label{tab:gurobi}
+\setlength{\tabcolsep}{5pt}
+\input{tables/gurobi_compare}
+\end{table}
+
+Agreement of the status alone would be weak evidence, so the script also checks everything Gurobi returns against the model
+data: an optimal solution for feasibility and objective value, an unbounded ray and a Farkas certificate for the conditions
+that make them valid.
+
+\textbf{Optimal LPs.} Table~\ref{tab:gurobiopt} shows the values returned by Gurobi. Gurobi's \code{Pi} and \code{RC} refer
+to the original model, whereas $y$ and $\cbar$ of this report refer to the standard-form minimization. For a minimization
+model \code{Pi} corresponds to $y$ and \code{RC} to $\cbar_j$; for a maximization model (Example~1, $c=-p$) the signs are
+reversed, \code{Pi}$\,=-y$ and \code{RC}$_j=-\cbar_j$.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Values returned by Gurobi for the 4 LPs with an optimal solution}\label{tab:gurobiopt}
+\input{tables/gurobi_optimal}
+\end{table}
+
+For Example~1, \code{Pi}$\,=(15,15,0,-10,30,0,0)=-y$ and \code{RC} on $x_4,\dots,x_7$ is $(-15,-5,-25,-65)$, the negative
+of the reduced costs of Section~\ref{sec:ex1}. For Example~4, \code{RC}$\,=(0,0,2,4,0,0,0,0)$ equals the reduced costs of
+Section~\ref{sec:ex4}, and the duals differ by a multiple of the row dependence, as predicted there:
+\begin{align*}
+\text{\code{Pi}}-y&=(28.5,\,28.5,\,-28.5,\,-28.5,\,-28.5,\,28.5,\,0,\,0)=28.5\,\lambda,\\
+b\T\text{\code{Pi}}&=40(-3)+50(-1)+120(28.5)+20(-1.5)=3220 .
+\end{align*}
+The program reports the dual solution that is 0 on the removed row~6, Gurobi the one that is 0 on row~5; both are optimal.
+For Tests~A and~C the optimal values and solutions are identical as well.
+
+\textbf{Example 2 (unbounded).} Gurobi returns \code{UNBOUNDED} with the ray \code{UnbdRay}$\,=(0,0,0,0,0,0,1,1)$ in the original
+variables. Checked against the original model: all components are nonnegative; with the right-hand sides replaced by 0 all six
+constraints hold (constraint (5) gives $d_7-d_8=0\le0$, constraint (6) gives $-2d_7+d_8=-1\le0$, and the other four left-hand sides are 0);
+the profit grows by $40+35=75>0$ per unit step.
+With the slack variables added this is the extreme ray $r^2=e_7+e_8+e_{13}$ of Section~\ref{sec:ex2}, while the program
+returns the other extreme ray $r^1$. Both lie in the recession cone and improve the objective; which one a solver returns
+depends on its pivoting path. Because the status \code{UNBOUNDED} does not by itself show feasibility, the script solves the
+model once more with a zero objective: Gurobi returns \code{OPTIMAL} and the feasible point $(0,100,0,100,0,0,0,5)$, whose
+largest constraint violation is 0.
+
+\textbf{Example 3 (infeasible).} Gurobi returns \code{INFEASIBLE} with
+\[
+\text{\code{FarkasDual}}=\mu=\bigl(0,\ \tfrac13,\ -\tfrac13,\ -\tfrac23,\ 1,\ 0,\ 0\bigr),\qquad \text{\code{FarkasProof}}=\tfrac{25}{3} .
+\]
+The script does not rely on Gurobi's sign convention but tests directly whether the vector yields a contradiction. $\mu$ is
+nonnegative on the ``$\le$'' rows and nonpositive on the ``$\ge$'' rows, so the combination of the seven original constraints
+with weights $\mu$ is a valid ``$\le$'' inequality:
+\[
+\tfrac13x_4+\tfrac23x_5+x_6+\tfrac73x_7+\tfrac13x_8\ \le\ \tfrac13(400)-\tfrac13(350)-\tfrac23(30)+(-5)=-\tfrac{25}{3} .
+\]
+Its left-hand side is nonnegative for $x\ge0$ and its right-hand side is negative, a contradiction; the certificate is valid.
+In the form \eqref{eq:farkas} it is $y_G=-\mu$ with $b\T y_G=\tfrac{25}{3}$. It is not a multiple of the program's
+$y=(0,-\tfrac12,\tfrac12,1,-1,0,0)$ with $b\T y=10$; infinitely many vectors satisfy \eqref{eq:farkas}, and each of them proves infeasibility.
+For Test~B, Gurobi returns \code{INFEASIBLE} with \code{FarkasDual}$\,=(-1,-1,1,1,1,-1,0,0)$, i.e.\ $y_G=(1,1,-1,-1,-1,1,0,0)$, identical to the program's vector.
+
+\begin{keybox}
+\textbf{Summary.} On all 7 LPs Gurobi and the two-phase simplex solver return the same status; on the 4 LPs with an optimum
+the optimal values and optimal solutions are identical; Gurobi's unbounded ray and Farkas certificates are valid when
+checked against the original model data. The outputs differ only where the answer is not unique: the ray and the feasible
+point of Example~2 (the other extreme ray of the recession cone), the Farkas vector of Example~3 (another valid certificate)
+and the dual solution of Example~4 (shifted by $28.5\,\lambda$).
+\end{keybox}
+
+% ===========================================================================
+\section{Code and reproduction}\label{sec:code}
+% ===========================================================================
+
+The source files and the input data are in the folder \code{code/} (Table~\ref{tab:files}); \code{code/README.md}
+describes the installation and \code{code/requirements.txt} lists the dependencies. The solver itself needs only NumPy.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Submitted files}\label{tab:files}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.66\linewidth}@{}}
+\toprule
+File & Purpose\\
+\midrule
+\code{two\_phase\_simplex.py} & the algorithm: \code{solve\_standard\_form(A, b, c)} is the single entry point, \code{\_simplex} the routine shared by both phases, \code{Tolerances} the tolerances\\
+\code{lp\_io.py} & reads a model file and converts it to standard form\\
+\code{run\_all.py} & driver: solves the four examples, prints the iteration log and writes the output files\\
+\code{data/*.json} & input data of the four examples and of Test~A (objective, constraints, variable descriptions)\\
+\code{extra\_tests.py} & additional tests A, B and C (Section~\ref{sec:extra})\\
+\code{verify\_certificates.py} & exact rational check of the certificates (Section~\ref{sec:verify})\\
+\code{gurobi\_verify.py} & commercial-solver script (Section~\ref{sec:gurobi}); needs \code{gurobipy}\\
+\code{crosscheck\_highs.py} & random cross-check against HiGHS; optional, needs SciPy\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{Verbatim}[fontsize=\small,frame=single,framesep=6pt,rulecolor=\color{gray},samepage=true]
+cd code
+pip install -r requirements.txt
+python run_all.py              # four examples; add --quiet to print only the summary
+python extra_tests.py          # additional tests A, B, C
+python verify_certificates.py  # exact rational check (after run_all.py)
+python gurobi_verify.py        # Gurobi (after run_all.py and extra_tests.py)
+\end{Verbatim}
+
+The scripts write to \code{code/outputs/}. For every example \code{run\_all.py} writes \code{<name>\_log.txt} (the full
+log), \code{<name>\_iterations.csv} (one line per iteration: phase, iteration number, ordered basis, $x_B$, full primal
+vector, objective value, reduced costs, entering and leaving variable, step length) and \code{<name>\_result.json}
+(model, standard form and all results; the iteration tables of this report are generated from it). The files obtained with
+Python 3.14.7, NumPy 2.5.5 and gurobipy 14.0.0 on the machine of Table~\ref{tab:gurobienv} are submitted in the folder \code{results/}.
+
+\begin{thebibliography}{9}\small
+\bibitem{bt} D.~Bertsimas and J.~N.~Tsitsiklis. \emph{Introduction to Linear Optimization}. Athena Scientific, 1997. Chapter~3 (simplex method, two-phase method, Bland's rule).
+\bibitem{bland} R.~G.~Bland. New finite pivoting rules for the simplex method. \emph{Mathematics of Operations Research}, 2(2):103--107, 1977.
+\bibitem{beale} E.~M.~L.~Beale. Cycling in the dual simplex algorithm. \emph{Naval Research Logistics Quarterly}, 2(4):269--275, 1955. (Cycling example of Test~C, in the form commonly given in textbooks.)
+\end{thebibliography}
+
+\end{document}

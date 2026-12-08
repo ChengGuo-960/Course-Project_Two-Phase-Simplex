@@ -1,0 +1,156 @@
+====================================================================================================
+Example 3 - school contract raised to 350 units (infeasible)
+====================================================================================================
+Modification of Example 1. Only the right-hand side of contract A changes, from 40 to 350. Contract A alone then needs 350 finishing hours, contract B at least 60 more and the 5 extra dressers at least 20 more: 430 > 400.
+Expected outcome: infeasible
+
+ORIGINAL MODEL
+  x1  = chairs produced per week
+  x2  = stools produced per week
+  x3  = dining tables produced per week
+  x4  = desks produced per week
+  x5  = bookcases produced per week
+  x6  = cabinets produced per week
+  x7  = beds produced per week
+  x8  = dressers produced per week
+  maximise  45 x1 + 30 x2 + 80 x3 + 95 x4 + 70 x5 + 110 x6 + 130 x7 + 120 x8
+  (1) carpentry       2 x1 + x2 + 4 x3 + 5 x4 + 3 x5 + 6 x6 + 7 x7 + 6 x8 <= 600
+  (2) finishing       x1 + x2 + 2 x3 + 3 x4 + 2 x5 + 3 x6 + 4 x7 + 4 x8 = 400
+  (3) contract_A      x1 + x2 >= 350
+  (4) contract_B      x3 + x4 >= 30
+  (5) bedroom_extra   x7 - x8 <= -5
+  (6) bedroom_ratio   -2 x7 + x8 <= 10
+  (7) bedroom_market  x7 + x8 <= 30
+  all variables >= 0
+
+STANDARD FORM   min c^T x,  A x = b,  x >= 0     (m = 7 rows, n = 14 columns)
+  correspondence between standard-form and original variables:
+    index  1 : x1   original variable x1
+    index  2 : x2   original variable x2
+    index  3 : x3   original variable x3
+    index  4 : x4   original variable x4
+    index  5 : x5   original variable x5
+    index  6 : x6   original variable x6
+    index  7 : x7   original variable x7
+    index  8 : x8   original variable x8
+    index  9 : s1   slack variable of constraint (1) carpentry
+    index 10 : s3   surplus variable of constraint (3) contract_A
+    index 11 : s4   surplus variable of constraint (4) contract_B
+    index 12 : s5   slack variable of constraint (5) bedroom_extra
+    index 13 : s6   slack variable of constraint (6) bedroom_ratio
+    index 14 : s7   slack variable of constraint (7) bedroom_market
+  objective: maximise p^T x  ->  minimise c^T x with c = -p ;  original value = -(c^T x)
+  c = [-45, -30, -80, -95, -70, -110, -130, -120, 0, 0, 0, 0, 0, 0]
+  row 1  carpentry       2 x1 + x2 + 4 x3 + 5 x4 + 3 x5 + 6 x6 + 7 x7 + 6 x8 + s1 = 600
+  row 2  finishing       x1 + x2 + 2 x3 + 3 x4 + 2 x5 + 3 x6 + 4 x7 + 4 x8 = 400
+  row 3  contract_A      x1 + x2 - s3 = 350
+  row 4  contract_B      x3 + x4 - s4 = 30
+  row 5  bedroom_extra   x7 - x8 + s5 = -5
+  row 6  bedroom_ratio   -2 x7 + x8 + s6 = 10
+  row 7  bedroom_market  x7 + x8 + s7 = 30
+  rank(A) = 7
+
+TOLERANCES  feasibility 1e-08 (scaled by max(1,|b|_inf)), reduced cost 1e-09, pivot 1e-09, ratio ties 1e-09, rank 1e-09, max pivots per phase 5000
+
+PHASE I CONSTRUCTION
+  rows multiplied by -1 because b_i < 0: [5]
+  artificial variables: a_i = variable n+i = 15..21, one per row; auxiliary objective = a1 + ... + a7
+  starting basis: a1(15)  a2(16)  a3(17)  a4(18)  a5(19)  a6(20)  a7(21)
+
+[Phase I, iteration 0]
+  basis (ordered)   : a1(15)  a2(16)  a3(17)  a4(18)  a5(19)  a6(20)  a7(21)
+  basic values x_B  : [600, 400, 350, 30, 5, 10, 30]
+  primal vector     : x = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]   a = [600, 400, 350, 30, 5, 10, 30]
+  objective         : 1425   (sum of artificial variables)
+  reduced costs     : x: [-4, -3, -7, -9, -5, -9, -9, -13, -1, 1, 1, 1, -1, -1]   a: [0, 0, 0, 0, 0, 0, 0]
+  entering variable : x1(1)   reduced cost -4   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [2, 1, 1, 0, 0, 0, 0]
+  leaving variable  : a1(15)   (row position 1)
+  step length theta : 300
+
+[Phase I, iteration 1]
+  basis (ordered)   : x1(1)  a2(16)  a3(17)  a4(18)  a5(19)  a6(20)  a7(21)
+  basic values x_B  : [300, 100, 50, 30, 5, 10, 30]
+  primal vector     : x = [300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]   a = [0, 100, 50, 30, 5, 10, 30]
+  objective         : 225   (sum of artificial variables)
+  reduced costs     : x: [0, -1, 1, 1, 1, 3, 5, -1, 1, 1, 1, 1, -1, -1]   a: [2, 0, 0, 0, 0, 0, 0]
+  entering variable : x2(2)   reduced cost -1   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [0.5, 0.5, 0.5, 0, 0, 0, 0]
+  leaving variable  : a3(17)   (row position 3)
+  step length theta : 100
+
+[Phase I, iteration 2]
+  basis (ordered)   : x1(1)  a2(16)  x2(2)  a4(18)  a5(19)  a6(20)  a7(21)
+  basic values x_B  : [250, 50, 100, 30, 5, 10, 30]
+  primal vector     : x = [250, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]   a = [0, 50, 0, 30, 5, 10, 30]
+  objective         : 125   (sum of artificial variables)
+  reduced costs     : x: [0, 0, -3, -4, -2, -3, -2, -7, 0, -1, 1, 1, -1, -1]   a: [1, 0, 2, 0, 0, 0, 0]
+  entering variable : x3(3)   reduced cost -3   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [4, 2, -4, 1, 0, 0, 0]
+  leaving variable  : a2(16)   (row position 2)
+  step length theta : 25
+
+[Phase I, iteration 3]
+  basis (ordered)   : x1(1)  x3(3)  x2(2)  a4(18)  a5(19)  a6(20)  a7(21)
+  basic values x_B  : [150, 25, 200, 5, 5, 10, 30]
+  primal vector     : x = [150, 200, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]   a = [0, 0, 0, 5, 5, 10, 30]
+  objective         : 50   (sum of artificial variables)
+  reduced costs     : x: [0, 0, 0, 0.5, 1, 1.5, 4, -1, 0, 0.5, 1, 1, -1, -1]   a: [1, 1.5, 0.5, 0, 0, 0, 0]
+  entering variable : x8(8)   reduced cost -1   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [-2, 2, 2, -2, 1, 1, 1]
+  leaving variable  : a5(19)   (row position 5)
+  step length theta : 5
+
+[Phase I, iteration 4]
+  basis (ordered)   : x1(1)  x3(3)  x2(2)  a4(18)  x8(8)  a6(20)  a7(21)
+  basic values x_B  : [160, 15, 190, 15, 5, 5, 25]
+  primal vector     : x = [160, 190, 15, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0]   a = [0, 0, 0, 15, 0, 5, 25]
+  objective         : 45   (sum of artificial variables)
+  reduced costs     : x: [0, 0, 0, 0.5, 1, 1.5, 3, 0, 0, 0.5, 1, 0, -1, -1]   a: [1, 1.5, 0.5, 0, 1, 0, 0]
+  entering variable : s6(13)   reduced cost -1   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [0, 0, 0, 0, 0, 1, 0]
+  leaving variable  : a6(20)   (row position 6)
+  step length theta : 5
+
+[Phase I, iteration 5]
+  basis (ordered)   : x1(1)  x3(3)  x2(2)  a4(18)  x8(8)  s6(13)  a7(21)
+  basic values x_B  : [160, 15, 190, 15, 5, 5, 25]
+  primal vector     : x = [160, 190, 15, 0, 0, 0, 0, 5, 0, 0, 0, 0, 5, 0]   a = [0, 0, 0, 15, 0, 0, 25]
+  objective         : 40   (sum of artificial variables)
+  reduced costs     : x: [0, 0, 0, 0.5, 1, 1.5, 2, 0, 0, 0.5, 1, 1, 0, -1]   a: [1, 1.5, 0.5, 0, 0, 1, 0]
+  entering variable : s7(14)   reduced cost -1   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [0, 0, 0, 0, 0, 0, 1]
+  leaving variable  : a7(21)   (row position 7)
+  step length theta : 25
+
+[Phase I, iteration 6]
+  basis (ordered)   : x1(1)  x3(3)  x2(2)  a4(18)  x8(8)  s6(13)  s7(14)
+  basic values x_B  : [160, 15, 190, 15, 5, 5, 25]
+  primal vector     : x = [160, 190, 15, 0, 0, 0, 0, 5, 0, 0, 0, 0, 5, 25]   a = [0, 0, 0, 15, 0, 0, 0]
+  objective         : 15   (sum of artificial variables)
+  reduced costs     : x: [0, 0, 0, 0.5, 1, 1.5, 4, 0, 0, 0.5, 1, 2, 0, 0]   a: [1, 1.5, 0.5, 0, -1, 1, 1]
+  entering variable : a5(19)   reduced cost -1   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [2, -2, -2, 2, 1, -1, -1]
+  leaving variable  : x8(8)   (row position 5)
+  step length theta : 5
+
+[Phase I, iteration 7]
+  basis (ordered)   : x1(1)  x3(3)  x2(2)  a4(18)  a5(19)  s6(13)  s7(14)
+  basic values x_B  : [150, 25, 200, 5, 5, 10, 30]
+  primal vector     : x = [150, 200, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 30]   a = [0, 0, 0, 5, 5, 0, 0]
+  objective         : 10   (sum of artificial variables)
+  reduced costs     : x: [0, 0, 0, 0.5, 1, 1.5, 3, 1, 0, 0.5, 1, 1, 0, 0]   a: [1, 1.5, 0.5, 0, 0, 1, 1]
+  TERMINATION       : optimal: all reduced costs >= -1e-09
+
+----------------------------------------------------------------------------------------------------
+RESULT: INFEASIBLE
+Phase I optimum w* = 10 exceeds the feasibility threshold 6e-06: the LP has no feasible solution.
+Phase I : 7 pivot(s), optimal value w* = 10, artificial values = [0, 0, 0, 5, 5, 0, 0]
+Phase I optimal objective value w* = 10  >  threshold 6.000e-06
+Artificial variables at the Phase I optimum: a1 = 0, a2 = 0, a3 = 0, a4 = 5, a5 = 5, a6 = 0, a7 = 0
+Phase I optimal x (standard-form variables): [150, 200, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 30]
+Infeasibility certificate (Farkas): y = [0, -0.5, 0.5, 1, -1, 0, 0]  (one multiplier per original row)
+  y^T A = [0, 0, 0, -0.5, -1, -1.5, -3, -1, 0, -0.5, -1, -1, 0, 0]   -> max_j = 0  (must be <= 0)
+  y^T b = 10  (must be > 0; equals w*)
+  Any x >= 0 with A x = b would give  0 >= (y^T A) x = y^T b > 0, a contradiction.
+  certificate valid: True

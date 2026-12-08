@@ -1,0 +1,5 @@
+example                      status      PhaseI   PhaseII   removed  objective (original sense)
+ex1_finite_optimal           optimal     9        4         -        14550
+ex2_unbounded                unbounded   7        1         -        +inf
+ex3_infeasible               infeasible  7        -         -        none (Phase I optimum w* = 10)
+ex4_dependent_equalities     optimal     8        3         [6]      3220

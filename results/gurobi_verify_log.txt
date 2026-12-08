@@ -1,0 +1,143 @@
+IE 535 Programming Project, Option 1 - commercial-solver verification
+Solver     : Gurobi Optimizer 14.0.0 (Python interface gurobipy)
+Python     : 3.14.7 on macOS-26.7.3-arm64-arm-64bit-Mach-O
+Invocation : python gurobi_verify.py
+Parameters : Method=0, Presolve=0, InfUnbdInfo=1, DualReductions=0   (all other parameters at their default values)
+Tolerance of the checks and comparisons in this script: 1e-06
+
+====================================================================================================
+ex1_finite_optimal   [required]
+Example 1 - weekly product mix of a furniture workshop (finite optimum)
+====================================================================================================
+Model given to Gurobi : maximise, 8 continuous variables x >= 0, 7 constraints (4 '<=', 2 '>=', 1 '=')
+                        written to outputs/gurobi_ex1_finite_optimal.lp
+Gurobi status         : 2 (OPTIMAL), 5 simplex iteration(s)
+Objective value       : 14550
+x                     : [130, 190, 30, 0, 0, 0, 0, 5]
+Constraint duals Pi   : [15, 15, 0, -10, 30, 0, 0]
+Reduced costs RC      : [0, 0, 0, -15, -5, -25, -65, 0]
+Check against the data: largest constraint violation = 0, min x_j = 0, objective recomputed from x = 14550  ->  feasible, objective confirmed
+                        dual objective b^T Pi = 14550
+Comparison with the two-phase simplex solver (outputs/ex1_finite_optimal_result.json):
+  status    : optimal / optimal  ->  agree
+  objective : 14550 / 14550, difference 0  ->  agree
+  x         : identical (largest difference 0)
+  duals     : identical
+
+====================================================================================================
+ex2_unbounded   [required]
+Example 2 - outsourcing variant with the market limit left out (unbounded)
+====================================================================================================
+Model given to Gurobi : maximise, 8 continuous variables x >= 0, 6 constraints (3 '<=', 2 '>=', 1 '=')
+                        written to outputs/gurobi_ex2_unbounded.lp
+Gurobi status         : 5 (UNBOUNDED), 3 simplex iteration(s)
+Unbounded ray d       : [0, 0, 0, 0, 0, 0, 1, 1]
+Check against the data: min d_j = 0 (need >= 0); largest violation of the constraints with right-hand side 0 = 0 (need 0);
+                        objective change per unit step = 75 (need > 0)  ->  valid improving ray
+Feasibility           : zero-objective solve returned 2 (OPTIMAL); feasible point x0 = [0, 100, 0, 100, 0, 0, 0, 5]
+                        largest constraint violation at x0 = 0, min x0_j = 0
+Comparison with the two-phase simplex solver (outputs/ex2_unbounded_result.json):
+  status    : unbounded / unbounded  ->  agree
+  ray       : a different ray of the recession cone than the simplex ray [0, 0, 0, 0, 0, 0, 1, 2] (each verified separately)
+
+====================================================================================================
+ex3_infeasible   [required]
+Example 3 - school contract raised to 350 units (infeasible)
+====================================================================================================
+Model given to Gurobi : maximise, 8 continuous variables x >= 0, 7 constraints (4 '<=', 2 '>=', 1 '=')
+                        written to outputs/gurobi_ex3_infeasible.lp
+Gurobi status         : 3 (INFEASIBLE), 5 simplex iteration(s)
+FarkasDual            : [0, 0.33333333, -0.33333333, -0.66666667, 1, 0, 0]     FarkasProof = 8.3333333
+Check against the data: with mu = FarkasDual (mu_i >= 0 on '<=' rows, <= 0 on '>=' rows) the combination sum_i mu_i * (constraint i) is
+                        [0, 0, 0, 0.33333333, 0.66666667, 1, 2.3333333, 0.33333333] x <= -8.3333333
+                        all coefficients >= 0 and right-hand side < 0: impossible for x >= 0  ->  valid certificate
+                        in the convention of the report (A^T y <= 0, b^T y > 0): y = -mu = [0, -0.33333333, 0.33333333, 0.66666667, -1, 0, 0]
+Comparison with the two-phase simplex solver (outputs/ex3_infeasible_result.json):
+  status    : infeasible / infeasible  ->  agree
+  Farkas    : a different certificate than the simplex one, y = [0, -0.5, 0.5, 1, -1, 0, 0] (each verified separately)
+
+====================================================================================================
+ex4_dependent_equalities   [required]
+Example 4 - production and distribution plan with a redundant aggregate equality (rank deficient)
+====================================================================================================
+Model given to Gurobi : minimise, 8 continuous variables x >= 0, 8 constraints (2 '<=', 0 '>=', 6 '=')
+                        written to outputs/gurobi_ex4_dependent_equalities.lp
+Gurobi status         : 2 (OPTIMAL), 3 simplex iteration(s)
+Objective value       : 3220
+x                     : [40, 30, 0, 0, 20, 30, 70, 50]
+Constraint duals Pi   : [7, 4, -3, -1, 0, 28.5, 0, -1.5]
+Reduced costs RC      : [0, 0, 2, 4, 0, 0, 0, 0]
+Check against the data: largest constraint violation = 0, min x_j = 0, objective recomputed from x = 3220  ->  feasible, objective confirmed
+                        dual objective b^T Pi = 3220
+Comparison with the two-phase simplex solver (outputs/ex4_dependent_equalities_result.json):
+  status    : optimal / optimal  ->  agree
+  objective : 3220 / 3220, difference 0  ->  agree
+  x         : identical (largest difference 0)
+  duals     : Gurobi Pi = simplex duals + (28.5) * lambda, where lambda = [1, 1, -1, -1, -1, 1, 0, 0] is the dependence
+              among the rows (lambda^T A = 0, lambda^T b = 0); both are optimal dual solutions
+
+====================================================================================================
+extra_transshipment   [supplementary]
+Supplementary test - transshipment network (an artificial variable must be pivoted out)
+====================================================================================================
+Model given to Gurobi : minimise, 8 continuous variables x >= 0, 8 constraints (1 '<=', 0 '>=', 7 '=')
+                        written to outputs/gurobi_extra_transshipment.lp
+Gurobi status         : 2 (OPTIMAL), 2 simplex iteration(s)
+Objective value       : 840
+x                     : [50, 20, 0, 50, 50, 0, 40, 30]
+Constraint duals Pi   : [11, 8, 6, 5, 4, 2, 0, -1]
+Reduced costs RC      : [0, 0, 4, 0, 0, 0, 0, 0]
+Check against the data: largest constraint violation = 0, min x_j = 0, objective recomputed from x = 840  ->  feasible, objective confirmed
+                        dual objective b^T Pi = 840
+Comparison with the two-phase simplex solver (outputs/extra_transshipment_result.json):
+  status    : optimal / optimal  ->  agree
+  objective : 840 / 840, difference 0  ->  agree
+  x         : identical (largest difference 0)
+  duals     : identical
+
+====================================================================================================
+extra_inconsistent_equalities   [supplementary]
+Supplementary test B - Example 4 with total_output = 125 (inconsistent equalities)
+====================================================================================================
+Model given to Gurobi : minimise, 8 continuous variables x >= 0, 8 constraints (2 '<=', 0 '>=', 6 '=')
+                        written to outputs/gurobi_extra_inconsistent_equalities.lp
+Gurobi status         : 3 (INFEASIBLE), 3 simplex iteration(s)
+FarkasDual            : [-1, -1, 1, 1, 1, -1, 0, 0]     FarkasProof = 5
+Check against the data: with mu = FarkasDual (mu_i >= 0 on '<=' rows, <= 0 on '>=' rows) the combination sum_i mu_i * (constraint i) is
+                        [0, 0, 0, 0, 0, 0, 0, 0] x <= -5
+                        all coefficients >= 0 and right-hand side < 0: impossible for x >= 0  ->  valid certificate
+                        in the convention of the report (A^T y <= 0, b^T y > 0): y = -mu = [1, 1, -1, -1, -1, 1, 0, 0]
+Comparison with the two-phase simplex solver (extra_tests.py, test B):
+  status    : infeasible / infeasible  ->  agree
+
+====================================================================================================
+extra_beale   [supplementary]
+Supplementary test C - Beale's cycling example
+====================================================================================================
+Model given to Gurobi : minimise, 7 continuous variables x >= 0, 3 constraints (0 '<=', 0 '>=', 3 '=')
+                        written to outputs/gurobi_extra_beale.lp
+Gurobi status         : 2 (OPTIMAL), 2 simplex iteration(s)
+Objective value       : -1.25
+x                     : [0.75, 0, 0, 1, 0, 1, 0]
+Constraint duals Pi   : [0, -1.5, -1.25]
+Reduced costs RC      : [0, 1.5, 1.25, 0, 2, 0, 10.5]
+Check against the data: largest constraint violation = 0, min x_j = 0, objective recomputed from x = -1.25  ->  feasible, objective confirmed
+                        dual objective b^T Pi = -1.25
+Comparison with the two-phase simplex solver (extra_tests.py, test C):
+  status    : optimal / optimal  ->  agree
+  objective : -1.25 / -1.25, difference 0  ->  agree
+  x         : identical (largest difference 0)
+
+====================================================================================================
+SUMMARY  (objective values in the original sense of each model)
+====================================================================================================
+LP                             group          two-phase simplex      Gurobi                             agree
+ex1_finite_optimal             required       optimal  14550         OPTIMAL (2)  14550                 yes
+ex2_unbounded                  required       unbounded              UNBOUNDED (5)  ray verified        yes
+ex3_infeasible                 required       infeasible             INFEASIBLE (3)  Farkas verified    yes
+ex4_dependent_equalities       required       optimal  3220          OPTIMAL (2)  3220                  yes
+extra_transshipment            supplementary  optimal  840           OPTIMAL (2)  840                   yes
+extra_inconsistent_equalities  supplementary  infeasible             INFEASIBLE (3)  Farkas verified    yes
+extra_beale                    supplementary  optimal  -1.25         OPTIMAL (2)  -1.25                 yes
+
+All 7 LPs: Gurobi and the two-phase simplex solver agree.

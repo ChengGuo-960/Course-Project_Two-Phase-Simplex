@@ -1,0 +1,186 @@
+====================================================================================================
+Example 2 - outsourcing variant with the market limit left out (unbounded)
+====================================================================================================
+Modification of Example 1. Beds and dressers are outsourced: they no longer use in-house carpentry or finishing hours (their coefficients in rows 1-2 become 0) and their unit profits drop to 40 and 35. The planner also drops the market limit beds + dressers <= 30. Nothing bounds the outsourced pair any more, so profit can grow without limit.
+Expected outcome: feasible, objective unbounded (profit -> +infinity, i.e. standard-form minimum -> -infinity)
+
+ORIGINAL MODEL
+  x1  = chairs produced per week
+  x2  = stools produced per week
+  x3  = dining tables produced per week
+  x4  = desks produced per week
+  x5  = bookcases produced per week
+  x6  = cabinets produced per week
+  x7  = beds produced per week
+  x8  = dressers produced per week
+  maximise  45 x1 + 30 x2 + 80 x3 + 95 x4 + 70 x5 + 110 x6 + 40 x7 + 35 x8
+  (1) carpentry       2 x1 + x2 + 4 x3 + 5 x4 + 3 x5 + 6 x6 <= 600
+  (2) finishing       x1 + x2 + 2 x3 + 3 x4 + 2 x5 + 3 x6 = 400
+  (3) contract_A      x1 + x2 >= 40
+  (4) contract_B      x3 + x4 >= 30
+  (5) bedroom_extra   x7 - x8 <= -5
+  (6) bedroom_ratio   -2 x7 + x8 <= 10
+  all variables >= 0
+
+STANDARD FORM   min c^T x,  A x = b,  x >= 0     (m = 6 rows, n = 13 columns)
+  correspondence between standard-form and original variables:
+    index  1 : x1   original variable x1
+    index  2 : x2   original variable x2
+    index  3 : x3   original variable x3
+    index  4 : x4   original variable x4
+    index  5 : x5   original variable x5
+    index  6 : x6   original variable x6
+    index  7 : x7   original variable x7
+    index  8 : x8   original variable x8
+    index  9 : s1   slack variable of constraint (1) carpentry
+    index 10 : s3   surplus variable of constraint (3) contract_A
+    index 11 : s4   surplus variable of constraint (4) contract_B
+    index 12 : s5   slack variable of constraint (5) bedroom_extra
+    index 13 : s6   slack variable of constraint (6) bedroom_ratio
+  objective: maximise p^T x  ->  minimise c^T x with c = -p ;  original value = -(c^T x)
+  c = [-45, -30, -80, -95, -70, -110, -40, -35, 0, 0, 0, 0, 0]
+  row 1  carpentry       2 x1 + x2 + 4 x3 + 5 x4 + 3 x5 + 6 x6 + s1 = 600
+  row 2  finishing       x1 + x2 + 2 x3 + 3 x4 + 2 x5 + 3 x6 = 400
+  row 3  contract_A      x1 + x2 - s3 = 40
+  row 4  contract_B      x3 + x4 - s4 = 30
+  row 5  bedroom_extra   x7 - x8 + s5 = -5
+  row 6  bedroom_ratio   -2 x7 + x8 + s6 = 10
+  rank(A) = 6
+
+TOLERANCES  feasibility 1e-08 (scaled by max(1,|b|_inf)), reduced cost 1e-09, pivot 1e-09, ratio ties 1e-09, rank 1e-09, max pivots per phase 5000
+
+PHASE I CONSTRUCTION
+  rows multiplied by -1 because b_i < 0: [5]
+  artificial variables: a_i = variable n+i = 14..19, one per row; auxiliary objective = a1 + ... + a6
+  starting basis: a1(14)  a2(15)  a3(16)  a4(17)  a5(18)  a6(19)
+
+[Phase I, iteration 0]
+  basis (ordered)   : a1(14)  a2(15)  a3(16)  a4(17)  a5(18)  a6(19)
+  basic values x_B  : [600, 400, 40, 30, 5, 10]
+  primal vector     : x = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]   a = [600, 400, 40, 30, 5, 10]
+  objective         : 1085   (sum of artificial variables)
+  reduced costs     : x: [-4, -3, -7, -9, -5, -9, 3, -2, -1, 1, 1, 1, -1]   a: [0, 0, 0, 0, 0, 0]
+  entering variable : x1(1)   reduced cost -4   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [2, 1, 1, 0, 0, 0]
+  leaving variable  : a3(16)   (row position 3)
+  step length theta : 40
+
+[Phase I, iteration 1]
+  basis (ordered)   : a1(14)  a2(15)  x1(1)  a4(17)  a5(18)  a6(19)
+  basic values x_B  : [520, 360, 40, 30, 5, 10]
+  primal vector     : x = [40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]   a = [520, 360, 0, 30, 5, 10]
+  objective         : 925   (sum of artificial variables)
+  reduced costs     : x: [0, 1, -7, -9, -5, -9, 3, -2, -1, -3, 1, 1, -1]   a: [0, 0, 4, 0, 0, 0]
+  entering variable : x3(3)   reduced cost -7   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [4, 2, 0, 1, 0, 0]
+  leaving variable  : a4(17)   (row position 4)
+  step length theta : 30
+
+[Phase I, iteration 2]
+  basis (ordered)   : a1(14)  a2(15)  x1(1)  x3(3)  a5(18)  a6(19)
+  basic values x_B  : [400, 300, 40, 30, 5, 10]
+  primal vector     : x = [40, 0, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]   a = [400, 300, 0, 0, 5, 10]
+  objective         : 715   (sum of artificial variables)
+  reduced costs     : x: [0, 1, 0, -2, -5, -9, 3, -2, -1, -3, -6, 1, -1]   a: [0, 0, 4, 7, 0, 0]
+  entering variable : x4(4)   reduced cost -2   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [1, 1, 0, 1, 0, 0]
+  leaving variable  : x3(3)   (row position 4)
+  step length theta : 30
+
+[Phase I, iteration 3]
+  basis (ordered)   : a1(14)  a2(15)  x1(1)  x4(4)  a5(18)  a6(19)
+  basic values x_B  : [370, 270, 40, 30, 5, 10]
+  primal vector     : x = [40, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0]   a = [370, 270, 0, 0, 5, 10]
+  objective         : 655   (sum of artificial variables)
+  reduced costs     : x: [0, 1, 2, 0, -5, -9, 3, -2, -1, -3, -8, 1, -1]   a: [0, 0, 4, 9, 0, 0]
+  entering variable : x5(5)   reduced cost -5   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [3, 2, 0, 0, 0, 0]
+  leaving variable  : a1(14)   (row position 1)
+  step length theta : 123.333
+
+[Phase I, iteration 4]
+  basis (ordered)   : x5(5)  a2(15)  x1(1)  x4(4)  a5(18)  a6(19)
+  basic values x_B  : [123.333, 23.3333, 40, 30, 5, 10]
+  primal vector     : x = [40, 0, 0, 30, 123.333, 0, 0, 0, 0, 0, 0, 0, 0]   a = [0, 23.3333, 0, 0, 5, 10]
+  objective         : 38.33333333   (sum of artificial variables)
+  reduced costs     : x: [0, -0.666667, 0.333333, 0, 0, 1, 3, -2, 0.666667, 0.333333, 0.333333, 1, -1]   a: [1.66667, 0, 0.666667, 0.666667, 0, 0]
+  entering variable : x2(2)   reduced cost -0.666667   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [-0.333333, 0.666667, 1, 0, 0, 0]
+  leaving variable  : a2(15)   (row position 2)
+  step length theta : 35
+
+[Phase I, iteration 5]
+  basis (ordered)   : x5(5)  x2(2)  x1(1)  x4(4)  a5(18)  a6(19)
+  basic values x_B  : [135, 35, 5, 30, 5, 10]
+  primal vector     : x = [5, 35, 0, 30, 135, 0, 0, 0, 0, 0, 0, 0, 0]   a = [0, 0, 0, 0, 5, 10]
+  objective         : 15   (sum of artificial variables)
+  reduced costs     : x: [0, 0, 0, 0, 0, 0, 3, -2, 0, 0, 0, 1, -1]   a: [1, 1, 1, 1, 0, 0]
+  entering variable : x8(8)   reduced cost -2   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [0, 0, 0, 0, 1, 1]
+  leaving variable  : a5(18)   (row position 5)
+  step length theta : 5
+
+[Phase I, iteration 6]
+  basis (ordered)   : x5(5)  x2(2)  x1(1)  x4(4)  x8(8)  a6(19)
+  basic values x_B  : [135, 35, 5, 30, 5, 5]
+  primal vector     : x = [5, 35, 0, 30, 135, 0, 0, 5, 0, 0, 0, 0, 0]   a = [0, 0, 0, 0, 0, 5]
+  objective         : 5   (sum of artificial variables)
+  reduced costs     : x: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, -1]   a: [1, 1, 1, 1, 2, 0]
+  entering variable : s5(12)   reduced cost -1   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [0, 0, 0, 0, -1, 1]
+  leaving variable  : a6(19)   (row position 6)
+  step length theta : 5
+
+[Phase I, iteration 7]
+  basis (ordered)   : x5(5)  x2(2)  x1(1)  x4(4)  x8(8)  s5(12)
+  basic values x_B  : [135, 35, 5, 30, 10, 5]
+  primal vector     : x = [5, 35, 0, 30, 135, 0, 0, 10, 0, 0, 0, 5, 0]   a = [0, 0, 0, 0, 0, 0]
+  objective         : 0   (sum of artificial variables)
+  reduced costs     : x: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]   a: [1, 1, 1, 1, 1, 1]
+  TERMINATION       : optimal: all reduced costs >= -1e-09
+
+[Phase II, iteration 0]
+  basis (ordered)   : x5(5)  x2(2)  x1(1)  x4(4)  x8(8)  s5(12)
+  basic values x_B  : [135, 35, 5, 30, 10, 5]
+  primal vector     : x = [5, 35, 0, 30, 135, 0, 0, 10, 0, 0, 0, 5, 0]
+  objective         : -13925   (c^T x)
+  reduced costs     : [0, 0, -12.5, 0, 0, 17.5, -110, 0, 15, -2.5, 17.5, 0, 35]
+  entering variable : x3(3)   reduced cost -12.5   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [-0.5, -0.5, 0.5, 1, 0, 0]
+  leaving variable  : x1(1)   (row position 3)
+  step length theta : 10
+
+[Phase II, iteration 1]
+  basis (ordered)   : x5(5)  x2(2)  x3(3)  x4(4)  x8(8)  s5(12)
+  basic values x_B  : [140, 40, 10, 20, 10, 5]
+  primal vector     : x = [0, 40, 10, 20, 140, 0, 0, 10, 0, 0, 0, 5, 0]
+  objective         : -14050   (c^T x)
+  reduced costs     : [25, 0, 0, 0, 0, 55, -110, 0, 40, -15, 30, 0, 35]
+  entering variable : x7(7)   reduced cost -110   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [0, 0, 0, 0, -2, -1]
+  step length theta : +inf
+  TERMINATION       : unbounded: no component of u = B^{-1}A_j exceeds 1e-09, step length is +infinity
+
+----------------------------------------------------------------------------------------------------
+RESULT: UNBOUNDED
+Feasible but unbounded below: x0 + t*d is feasible for all t >= 0 and c^T d < 0.
+Phase I : 7 pivot(s), optimal value w* = 0, artificial values = [0, 0, 0, 0, 0, 0]
+Phase II: 1 pivot(s) before unboundedness was detected
+Feasible point  x0 = [0, 40, 10, 20, 140, 0, 0, 10, 0, 0, 0, 5, 0]
+Ray direction   d  = [0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 1, 0]
+  nonzero components: x0: x2 = 40, x3 = 10, x4 = 20, x5 = 140, x8 = 10, s5 = 5 ;  d: d7 = 1, d8 = 2, d12 = 1
+Recession cone of P = {x : A x = b, x >= 0}:   rec(P) = {d : A d = 0, d >= 0}, with the actual data:
+  row 1  carpentry       2 d1 + d2 + 4 d3 + 5 d4 + 3 d5 + 6 d6 + d9 = 0
+  row 2  finishing       d1 + d2 + 2 d3 + 3 d4 + 2 d5 + 3 d6 = 0
+  row 3  contract_A      d1 + d2 - d10 = 0
+  row 4  contract_B      d3 + d4 - d11 = 0
+  row 5  bedroom_extra   d7 - d8 + d12 = 0
+  row 6  bedroom_ratio   -2 d7 + d8 + d13 = 0
+  d_j >= 0 for j = 1..13
+CHECKS (row by row)
+  A x0 - b = [0, 0, 0, 0, 0, 0]   -> |.|_inf = 9.095e-13
+  min_j x0_j = 0  (x0 >= 0)
+  A d      = [0, 0, 0, 0, 0, 0]   -> |.|_inf = 0.000e+00
+  min_j d_j  = 0  (d >= 0)
+  c^T d = -110 < 0 ;  c^T x0 = -14050 ;  c^T (x0 + t d) = -14050 - 110 t  -> -infinity as t -> +infinity
+  certificate valid: True

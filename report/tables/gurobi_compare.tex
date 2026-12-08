@@ -1,0 +1,15 @@
+\begin{tabular}{@{}lllllcc@{}}
+\toprule
+ & \multicolumn{2}{c}{Two-phase simplex} & \multicolumn{3}{c}{Gurobi} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+LP & Status & Objective & Status (code) & Objective / certificate & Iterations & Agree\\
+\midrule
+Example 1 & \code{optimal} & $14550$ & \code{OPTIMAL} (2) & $14550$ & 5 & yes\\
+Example 2 & \code{unbounded} & $+\infty$ & \code{UNBOUNDED} (5) & -- (ray verified) & 3 & yes\\
+Example 3 & \code{infeasible} & -- & \code{INFEASIBLE} (3) & -- (Farkas certificate verified) & 5 & yes\\
+Example 4 & \code{optimal} & $3220$ & \code{OPTIMAL} (2) & $3220$ & 3 & yes\\
+Test A & \code{optimal} & $840$ & \code{OPTIMAL} (2) & $840$ & 2 & yes\\
+Test B & \code{infeasible} & -- & \code{INFEASIBLE} (3) & -- (Farkas certificate verified) & 3 & yes\\
+Test C & \code{optimal} & $-1.25$ & \code{OPTIMAL} (2) & $-1.25$ & 2 & yes\\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,474 @@
+{
+ "solver": "Gurobi Optimizer",
+ "version": "14.0.0",
+ "python": "3.14.7",
+ "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+ "parameters": {
+  "Method": 0,
+  "Presolve": 0,
+  "InfUnbdInfo": 1,
+  "DualReductions": 0
+ },
+ "tolerance": 1e-06,
+ "lps": [
+  {
+   "name": "ex1_finite_optimal",
+   "group": "required",
+   "gurobi": {
+    "status_code": 2,
+    "status_name": "OPTIMAL",
+    "status": "optimal",
+    "iterations": 5,
+    "runtime_s": 0.0023190975189208984,
+    "lp_file": "gurobi_ex1_finite_optimal.lp",
+    "objective": 14550.0,
+    "x": [
+     130.0,
+     190.0,
+     30.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     5.0
+    ],
+    "rc": [
+     0.0,
+     0.0,
+     0.0,
+     -15.0,
+     -5.0,
+     -25.0,
+     -65.0,
+     0.0
+    ],
+    "pi": [
+     15.0,
+     15.0,
+     0.0,
+     -10.0,
+     30.0,
+     0.0,
+     0.0
+    ]
+   },
+   "reference": {
+    "source": "outputs/ex1_finite_optimal_result.json",
+    "status": "optimal",
+    "objective": 14550.0,
+    "x": [
+     130.0,
+     190.0,
+     30.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     5.0
+    ],
+    "pi": [
+     15.0,
+     15.0,
+     -0.0,
+     -10.0,
+     30.0,
+     -0.0,
+     -0.0
+    ],
+    "row_dependences": []
+   },
+   "checks": {
+    "max_constraint_violation": 0.0,
+    "min_x": 0.0,
+    "objective_recomputed": 14550.0,
+    "bT_Pi": 14550.0
+   },
+   "gurobi_certificate_verified": true,
+   "agree": true
+  },
+  {
+   "name": "ex2_unbounded",
+   "group": "required",
+   "gurobi": {
+    "status_code": 5,
+    "status_name": "UNBOUNDED",
+    "status": "unbounded",
+    "iterations": 3,
+    "runtime_s": 6.890296936035156e-05,
+    "lp_file": "gurobi_ex2_unbounded.lp",
+    "ray": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "feasibility_status_code": 2,
+    "feasible_point": [
+     0.0,
+     100.0,
+     0.0,
+     100.0,
+     0.0,
+     0.0,
+     0.0,
+     5.0
+    ]
+   },
+   "reference": {
+    "source": "outputs/ex2_unbounded_result.json",
+    "status": "unbounded",
+    "ray": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     2.0
+    ]
+   },
+   "checks": {
+    "ray_min_d": 0.0,
+    "ray_max_violation_homogeneous": 0.0,
+    "ray_objective_change": 75.0,
+    "x0_max_constraint_violation": 0.0,
+    "x0_min": 0.0
+   },
+   "gurobi_certificate_verified": true,
+   "agree": true
+  },
+  {
+   "name": "ex3_infeasible",
+   "group": "required",
+   "gurobi": {
+    "status_code": 3,
+    "status_name": "INFEASIBLE",
+    "status": "infeasible",
+    "iterations": 5,
+    "runtime_s": 7.104873657226562e-05,
+    "lp_file": "gurobi_ex3_infeasible.lp",
+    "farkas_dual": [
+     0.0,
+     0.3333333333333333,
+     -0.3333333333333333,
+     -0.6666666666666666,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "farkas_proof": 8.333333333333334
+   },
+   "reference": {
+    "source": "outputs/ex3_infeasible_result.json",
+    "status": "infeasible",
+    "farkas_y": [
+     0.0,
+     -0.5,
+     0.5,
+     1.0,
+     -1.0,
+     0.0,
+     0.0
+    ]
+   },
+   "checks": {
+    "farkas_orientation": 1.0,
+    "farkas_g": [
+     0.0,
+     0.0,
+     0.0,
+     0.33333333333333337,
+     0.6666666666666666,
+     1.0,
+     2.333333333333333,
+     0.33333333333333326
+    ],
+    "farkas_beta": -8.333333333333343
+   },
+   "gurobi_certificate_verified": true,
+   "agree": true
+  },
+  {
+   "name": "ex4_dependent_equalities",
+   "group": "required",
+   "gurobi": {
+    "status_code": 2,
+    "status_name": "OPTIMAL",
+    "status": "optimal",
+    "iterations": 3,
+    "runtime_s": 4.696846008300781e-05,
+    "lp_file": "gurobi_ex4_dependent_equalities.lp",
+    "objective": 3220.0,
+    "x": [
+     40.0,
+     30.0,
+     0.0,
+     0.0,
+     20.0,
+     30.0,
+     70.0,
+     50.0
+    ],
+    "rc": [
+     0.0,
+     0.0,
+     2.0,
+     4.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pi": [
+     7.0,
+     4.0,
+     -3.0,
+     -1.0,
+     0.0,
+     28.5,
+     0.0,
+     -1.5
+    ]
+   },
+   "reference": {
+    "source": "outputs/ex4_dependent_equalities_result.json",
+    "status": "optimal",
+    "objective": 3220.0,
+    "x": [
+     40.0,
+     30.0,
+     0.0,
+     0.0,
+     20.0,
+     30.0,
+     70.0,
+     50.0
+    ],
+    "pi": [
+     -21.5,
+     -24.5,
+     25.5,
+     27.5,
+     28.5,
+     0.0,
+     0.0,
+     -1.5
+    ],
+    "row_dependences": [
+     [
+      1.0,
+      1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      1.0,
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "checks": {
+    "max_constraint_violation": 0.0,
+    "min_x": 0.0,
+    "objective_recomputed": 3220.0,
+    "bT_Pi": 3220.0
+   },
+   "gurobi_certificate_verified": true,
+   "agree": true
+  },
+  {
+   "name": "extra_transshipment",
+   "group": "supplementary",
+   "gurobi": {
+    "status_code": 2,
+    "status_name": "OPTIMAL",
+    "status": "optimal",
+    "iterations": 2,
+    "runtime_s": 4.601478576660156e-05,
+    "lp_file": "gurobi_extra_transshipment.lp",
+    "objective": 840.0,
+    "x": [
+     50.0,
+     20.0,
+     0.0,
+     50.0,
+     50.0,
+     0.0,
+     40.0,
+     30.0
+    ],
+    "rc": [
+     0.0,
+     0.0,
+     4.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pi": [
+     11.0,
+     8.0,
+     6.0,
+     5.0,
+     4.0,
+     2.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "reference": {
+    "source": "outputs/extra_transshipment_result.json",
+    "status": "optimal",
+    "objective": 840.0,
+    "x": [
+     50.0,
+     20.0,
+     0.0,
+     50.0,
+     50.0,
+     0.0,
+     40.0,
+     30.0
+    ],
+    "pi": [
+     11.0,
+     8.0,
+     6.0,
+     5.0,
+     4.0,
+     2.0,
+     0.0,
+     -1.0
+    ],
+    "row_dependences": [
+     [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0
+     ]
+    ]
+   },
+   "checks": {
+    "max_constraint_violation": 0.0,
+    "min_x": 0.0,
+    "objective_recomputed": 840.0,
+    "bT_Pi": 840.0
+   },
+   "gurobi_certificate_verified": true,
+   "agree": true
+  },
+  {
+   "name": "extra_inconsistent_equalities",
+   "group": "supplementary",
+   "gurobi": {
+    "status_code": 3,
+    "status_name": "INFEASIBLE",
+    "status": "infeasible",
+    "iterations": 3,
+    "runtime_s": 4.38690185546875e-05,
+    "lp_file": "gurobi_extra_inconsistent_equalities.lp",
+    "farkas_dual": [
+     -1.0,
+     -1.0,
+     1.0,
+     1.0,
+     1.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "farkas_proof": 5.0
+   },
+   "reference": {
+    "source": "extra_tests.py, test B",
+    "status": "infeasible"
+   },
+   "checks": {
+    "farkas_orientation": 1.0,
+    "farkas_g": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "farkas_beta": -5.0
+   },
+   "gurobi_certificate_verified": true,
+   "agree": true
+  },
+  {
+   "name": "extra_beale",
+   "group": "supplementary",
+   "gurobi": {
+    "status_code": 2,
+    "status_name": "OPTIMAL",
+    "status": "optimal",
+    "iterations": 2,
+    "runtime_s": 5.1021575927734375e-05,
+    "lp_file": "gurobi_extra_beale.lp",
+    "objective": -1.25,
+    "x": [
+     0.75,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "rc": [
+     0.0,
+     1.5,
+     1.25,
+     0.0,
+     2.0,
+     0.0,
+     10.5
+    ],
+    "pi": [
+     0.0,
+     -1.5,
+     -1.25
+    ]
+   },
+   "reference": {
+    "source": "extra_tests.py, test C",
+    "status": "optimal",
+    "objective": -1.25,
+    "x": [
+     0.75,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0
+    ]
+   },
+   "checks": {
+    "max_constraint_violation": 0.0,
+    "min_x": 0.0,
+    "objective_recomputed": -1.25,
+    "bT_Pi": -1.25
+   },
+   "gurobi_certificate_verified": true,
+   "agree": true
+  }
+ ]
+}

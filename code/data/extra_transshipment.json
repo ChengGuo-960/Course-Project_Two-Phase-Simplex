@@ -1,0 +1,182 @@
+{
+  "name": "extra_transshipment",
+  "title": "Supplementary test - transshipment network (an artificial variable must be pivoted out)",
+  "story": "Two plants (supply 70 and 50) ship through two depots to three customers (demand 50, 40, 30). Node balances are written as outflow - inflow = net supply, so the customer rows have negative right-hand sides and the depot rows have right-hand side 0. The seven balance rows add up to 0 = 0 (rank 6). Depot 1 can handle at most 50 units, which equals the demand of customer 1, the only customer that depends entirely on depot 1; this coincidence makes the problem degenerate.",
+  "expected_outcome": "finite optimum; one artificial variable pivoted out at level 0 and one redundant row removed",
+  "sense": "min",
+  "variables": [
+    {
+      "name": "x1",
+      "desc": "flow plant 1 -> depot 1"
+    },
+    {
+      "name": "x2",
+      "desc": "flow plant 1 -> depot 2"
+    },
+    {
+      "name": "x3",
+      "desc": "flow plant 2 -> depot 1"
+    },
+    {
+      "name": "x4",
+      "desc": "flow plant 2 -> depot 2"
+    },
+    {
+      "name": "x5",
+      "desc": "flow depot 1 -> customer 1"
+    },
+    {
+      "name": "x6",
+      "desc": "flow depot 1 -> customer 2"
+    },
+    {
+      "name": "x7",
+      "desc": "flow depot 2 -> customer 2"
+    },
+    {
+      "name": "x8",
+      "desc": "flow depot 2 -> customer 3"
+    }
+  ],
+  "objective": [
+    4,
+    6,
+    5,
+    3,
+    2,
+    4,
+    3,
+    5
+  ],
+  "objective_desc": "shipping cost in $ per unit",
+  "constraints": [
+    {
+      "name": "node_plant1",
+      "coef": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "type": "=",
+      "rhs": 70,
+      "desc": "plant 1 ships its supply of 70"
+    },
+    {
+      "name": "node_plant2",
+      "coef": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "type": "=",
+      "rhs": 50,
+      "desc": "plant 2 ships its supply of 50"
+    },
+    {
+      "name": "node_depot1",
+      "coef": [
+        -1,
+        0,
+        -1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "type": "=",
+      "rhs": 0,
+      "desc": "depot 1: outflow - inflow = 0"
+    },
+    {
+      "name": "node_depot2",
+      "coef": [
+        0,
+        -1,
+        0,
+        -1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "type": "=",
+      "rhs": 0,
+      "desc": "depot 2: outflow - inflow = 0"
+    },
+    {
+      "name": "node_cust1",
+      "coef": [
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "type": "=",
+      "rhs": -50,
+      "desc": "customer 1: outflow - inflow = -50"
+    },
+    {
+      "name": "node_cust2",
+      "coef": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        0
+      ],
+      "type": "=",
+      "rhs": -40,
+      "desc": "customer 2: outflow - inflow = -40"
+    },
+    {
+      "name": "node_cust3",
+      "coef": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1
+      ],
+      "type": "=",
+      "rhs": -30,
+      "desc": "customer 3: outflow - inflow = -30"
+    },
+    {
+      "name": "cap_depot1",
+      "coef": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "type": "<=",
+      "rhs": 50,
+      "desc": "depot 1 handles at most 50 units"
+    }
+  ]
+}

@@ -1,0 +1,259 @@
+
+Gurobi 14.0.0 (mac64[arm], Python) logging started Tue Dec  8 10:27:27 2026
+
+Set parameter LogToConsole to value 0
+Set parameter LogFile to value "gurobi_solver_log.txt"
+Restricted license - for non-production use only - expires 2028-11-29
+Set parameter Method to value 0
+Set parameter Presolve to value 0
+Set parameter InfUnbdInfo to value 1
+Set parameter DualReductions to value 0
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G342)
+
+CPU model: Apple M5 Pro
+Thread count: 15 physical cores, 15 logical processors, using up to 15 threads
+
+Non-default parameters:
+Method  0
+DualReductions  0
+InfUnbdInfo  1
+LogToConsole  0
+Presolve  0
+
+Optimize a model with 7 rows, 8 columns and 26 nonzeros (Max)
+Model fingerprint: 0x74f3bdd0
+Model has 8 linear objective coefficients
+Coefficient statistics:
+  Matrix range     [1e+00, 7e+00]
+  Objective range  [3e+01, 1e+02]
+  Bounds range     [0e+00, 0e+00]
+  RHS range        [5e+00, 6e+02]
+
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+       0    1.4666667e+04   1.000000e+02   5.749960e+06      0s
+       5    1.4550000e+04   0.000000e+00   0.000000e+00      0s
+
+Solved in 5 iterations and 0.00 seconds (0.00 work units)
+Optimal objective  1.455000000e+04
+Set parameter Method to value 0
+Set parameter Presolve to value 0
+Set parameter InfUnbdInfo to value 1
+Set parameter DualReductions to value 0
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G342)
+
+CPU model: Apple M5 Pro
+Thread count: 15 physical cores, 15 logical processors, using up to 15 threads
+
+Non-default parameters:
+Method  0
+DualReductions  0
+InfUnbdInfo  1
+LogToConsole  0
+Presolve  0
+
+Optimize a model with 6 rows, 8 columns and 20 nonzeros (Max)
+Model fingerprint: 0xdab7d1ed
+Model has 8 linear objective coefficients
+Coefficient statistics:
+  Matrix range     [1e+00, 6e+00]
+  Objective range  [3e+01, 1e+02]
+  Bounds range     [0e+00, 0e+00]
+  RHS range        [5e+00, 6e+02]
+
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+       0    1.4666667e+04   1.000000e+02   5.500022e+06      0s
+
+Solved in 3 iterations and 0.00 seconds (0.00 work units)
+Unbounded model
+Set parameter Method to value 0
+Set parameter Presolve to value 0
+Set parameter InfUnbdInfo to value 1
+Set parameter DualReductions to value 0
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G342)
+
+CPU model: Apple M5 Pro
+Thread count: 15 physical cores, 15 logical processors, using up to 15 threads
+
+Non-default parameters:
+Method  0
+DualReductions  0
+InfUnbdInfo  1
+LogToConsole  0
+Presolve  0
+
+Optimize a model with 6 rows, 8 columns and 20 nonzeros (Max)
+Model fingerprint: 0x8a93cb0f
+Model has 0 linear objective coefficients
+Coefficient statistics:
+  Matrix range     [1e+00, 6e+00]
+  Objective range  [0e+00, 0e+00]
+  Bounds range     [0e+00, 0e+00]
+  RHS range        [5e+00, 6e+02]
+
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+       0   -0.0000000e+00   1.000000e+02   5.500000e+06      0s
+       3   -0.0000000e+00   0.000000e+00   0.000000e+00      0s
+
+Solved in 3 iterations and 0.00 seconds (0.00 work units)
+Optimal objective -0.000000000e+00
+Set parameter Method to value 0
+Set parameter Presolve to value 0
+Set parameter InfUnbdInfo to value 1
+Set parameter DualReductions to value 0
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G342)
+
+CPU model: Apple M5 Pro
+Thread count: 15 physical cores, 15 logical processors, using up to 15 threads
+
+Non-default parameters:
+Method  0
+DualReductions  0
+InfUnbdInfo  1
+LogToConsole  0
+Presolve  0
+
+Optimize a model with 7 rows, 8 columns and 26 nonzeros (Max)
+Model fingerprint: 0x54b4bf1a
+Model has 8 linear objective coefficients
+Coefficient statistics:
+  Matrix range     [1e+00, 7e+00]
+  Objective range  [3e+01, 1e+02]
+  Bounds range     [0e+00, 0e+00]
+  RHS range        [5e+00, 6e+02]
+
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+       0    1.4666667e+04   4.100000e+02   5.749960e+06      0s
+
+Solved in 5 iterations and 0.00 seconds (0.00 work units)
+Infeasible model
+Set parameter Method to value 0
+Set parameter Presolve to value 0
+Set parameter InfUnbdInfo to value 1
+Set parameter DualReductions to value 0
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G342)
+
+CPU model: Apple M5 Pro
+Thread count: 15 physical cores, 15 logical processors, using up to 15 threads
+
+Non-default parameters:
+Method  0
+DualReductions  0
+InfUnbdInfo  1
+LogToConsole  0
+Presolve  0
+
+Optimize a model with 8 rows, 8 columns and 20 nonzeros (Min)
+Model fingerprint: 0x95ad62e5
+Model has 8 linear objective coefficients
+Coefficient statistics:
+  Matrix range     [1e+00, 3e+00]
+  Objective range  [3e+00, 3e+01]
+  Bounds range     [0e+00, 0e+00]
+  RHS range        [2e+01, 3e+02]
+
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+       0    3.5900000e+03   0.000000e+00   9.000000e+00      0s
+       3    3.2200000e+03   0.000000e+00   0.000000e+00      0s
+
+Solved in 3 iterations and 0.00 seconds (0.00 work units)
+Optimal objective  3.220000000e+03
+Set parameter Method to value 0
+Set parameter Presolve to value 0
+Set parameter InfUnbdInfo to value 1
+Set parameter DualReductions to value 0
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G342)
+
+CPU model: Apple M5 Pro
+Thread count: 15 physical cores, 15 logical processors, using up to 15 threads
+
+Non-default parameters:
+Method  0
+DualReductions  0
+InfUnbdInfo  1
+LogToConsole  0
+Presolve  0
+
+Optimize a model with 8 rows, 8 columns and 18 nonzeros (Min)
+Model fingerprint: 0x048cc4b9
+Model has 8 linear objective coefficients
+Coefficient statistics:
+  Matrix range     [1e+00, 1e+00]
+  Objective range  [2e+00, 6e+00]
+  Bounds range     [0e+00, 0e+00]
+  RHS range        [3e+01, 7e+01]
+
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+       0    8.9000000e+02   5.000000e+01   1.999998e+06      0s
+       2    8.4000000e+02   0.000000e+00   0.000000e+00      0s
+
+Solved in 2 iterations and 0.00 seconds (0.00 work units)
+Optimal objective  8.400000000e+02
+Set parameter Method to value 0
+Set parameter Presolve to value 0
+Set parameter InfUnbdInfo to value 1
+Set parameter DualReductions to value 0
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G342)
+
+CPU model: Apple M5 Pro
+Thread count: 15 physical cores, 15 logical processors, using up to 15 threads
+
+Non-default parameters:
+Method  0
+DualReductions  0
+InfUnbdInfo  1
+LogToConsole  0
+Presolve  0
+
+Optimize a model with 8 rows, 8 columns and 20 nonzeros (Min)
+Model fingerprint: 0x608a4a29
+Model has 8 linear objective coefficients
+Coefficient statistics:
+  Matrix range     [1e+00, 3e+00]
+  Objective range  [3e+00, 3e+01]
+  Bounds range     [0e+00, 0e+00]
+  RHS range        [2e+01, 3e+02]
+
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+       0    3.7400000e+03   5.000000e+00   9.000000e+00      0s
+
+Solved in 3 iterations and 0.00 seconds (0.00 work units)
+Infeasible model
+Set parameter Method to value 0
+Set parameter Presolve to value 0
+Set parameter InfUnbdInfo to value 1
+Set parameter DualReductions to value 0
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G342)
+
+CPU model: Apple M5 Pro
+Thread count: 15 physical cores, 15 logical processors, using up to 15 threads
+
+Non-default parameters:
+Method  0
+DualReductions  0
+InfUnbdInfo  1
+LogToConsole  0
+Presolve  0
+
+Optimize a model with 3 rows, 7 columns and 12 nonzeros (Min)
+Model fingerprint: 0x02001359
+Model has 4 linear objective coefficients
+Coefficient statistics:
+  Matrix range     [2e-01, 1e+01]
+  Objective range  [5e-01, 2e+01]
+  Bounds range     [0e+00, 0e+00]
+  RHS range        [1e+00, 1e+00]
+
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+       0    0.0000000e+00   0.000000e+00   2.450000e+01      0s
+       2   -1.2500000e+00   0.000000e+00   0.000000e+00      0s
+
+Solved in 2 iterations and 0.00 seconds (0.00 work units)
+Optimal objective -1.250000000e+00

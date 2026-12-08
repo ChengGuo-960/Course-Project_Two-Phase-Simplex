@@ -1,0 +1,8 @@
+# Versions used to produce the files in ../results (Python 3.14.7).
+# Install with:  python -m pip install -r requirements.txt
+
+numpy==2.5.5        # the solver, the additional tests and the exact check need only NumPy
+gurobipy==14.0.0    # needed only by gurobi_verify.py (includes a size-limited license)
+
+# Optional, needed only by crosscheck_highs.py:
+# scipy

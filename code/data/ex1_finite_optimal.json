@@ -1,0 +1,166 @@
+{
+  "name": "ex1_finite_optimal",
+  "title": "Example 1 - weekly product mix of a furniture workshop (finite optimum)",
+  "story": "A workshop makes 8 products. Carpentry is limited to 600 h/week; finishing is bought on a take-or-pay basis, so exactly 400 h/week must be used. Two delivery contracts set minimum quantities, and three marketing rules link beds and dressers. Maximise weekly profit.",
+  "expected_outcome": "finite optimal solution",
+  "sense": "max",
+  "variables": [
+    {
+      "name": "x1",
+      "desc": "chairs produced per week"
+    },
+    {
+      "name": "x2",
+      "desc": "stools produced per week"
+    },
+    {
+      "name": "x3",
+      "desc": "dining tables produced per week"
+    },
+    {
+      "name": "x4",
+      "desc": "desks produced per week"
+    },
+    {
+      "name": "x5",
+      "desc": "bookcases produced per week"
+    },
+    {
+      "name": "x6",
+      "desc": "cabinets produced per week"
+    },
+    {
+      "name": "x7",
+      "desc": "beds produced per week"
+    },
+    {
+      "name": "x8",
+      "desc": "dressers produced per week"
+    }
+  ],
+  "objective": [
+    45,
+    30,
+    80,
+    95,
+    70,
+    110,
+    130,
+    120
+  ],
+  "objective_desc": "profit in $ per unit",
+  "constraints": [
+    {
+      "name": "carpentry",
+      "coef": [
+        2,
+        1,
+        4,
+        5,
+        3,
+        6,
+        7,
+        6
+      ],
+      "type": "<=",
+      "rhs": 600,
+      "desc": "carpentry hours used <= 600 available"
+    },
+    {
+      "name": "finishing",
+      "coef": [
+        1,
+        1,
+        2,
+        3,
+        2,
+        3,
+        4,
+        4
+      ],
+      "type": "=",
+      "rhs": 400,
+      "desc": "finishing hours used = 400 (take-or-pay)"
+    },
+    {
+      "name": "contract_A",
+      "coef": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "type": ">=",
+      "rhs": 40,
+      "desc": "chairs + stools >= 40 (school contract)"
+    },
+    {
+      "name": "contract_B",
+      "coef": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "type": ">=",
+      "rhs": 30,
+      "desc": "tables + desks >= 30 (office contract)"
+    },
+    {
+      "name": "bedroom_extra",
+      "coef": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1
+      ],
+      "type": "<=",
+      "rhs": -5,
+      "desc": "beds - dressers <= -5 (at least 5 more dressers than beds)"
+    },
+    {
+      "name": "bedroom_ratio",
+      "coef": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -2,
+        1
+      ],
+      "type": "<=",
+      "rhs": 10,
+      "desc": "dressers <= 2*beds + 10"
+    },
+    {
+      "name": "bedroom_market",
+      "coef": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "type": "<=",
+      "rhs": 30,
+      "desc": "beds + dressers <= 30 (market size)"
+    }
+  ]
+}

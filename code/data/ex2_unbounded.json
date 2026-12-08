@@ -1,0 +1,150 @@
+{
+  "name": "ex2_unbounded",
+  "title": "Example 2 - outsourcing variant with the market limit left out (unbounded)",
+  "story": "Modification of Example 1. Beds and dressers are outsourced: they no longer use in-house carpentry or finishing hours (their coefficients in rows 1-2 become 0) and their unit profits drop to 40 and 35. The planner also drops the market limit beds + dressers <= 30. Nothing bounds the outsourced pair any more, so profit can grow without limit.",
+  "expected_outcome": "feasible, objective unbounded (profit -> +infinity, i.e. standard-form minimum -> -infinity)",
+  "sense": "max",
+  "variables": [
+    {
+      "name": "x1",
+      "desc": "chairs produced per week"
+    },
+    {
+      "name": "x2",
+      "desc": "stools produced per week"
+    },
+    {
+      "name": "x3",
+      "desc": "dining tables produced per week"
+    },
+    {
+      "name": "x4",
+      "desc": "desks produced per week"
+    },
+    {
+      "name": "x5",
+      "desc": "bookcases produced per week"
+    },
+    {
+      "name": "x6",
+      "desc": "cabinets produced per week"
+    },
+    {
+      "name": "x7",
+      "desc": "beds produced per week"
+    },
+    {
+      "name": "x8",
+      "desc": "dressers produced per week"
+    }
+  ],
+  "objective": [
+    45,
+    30,
+    80,
+    95,
+    70,
+    110,
+    40,
+    35
+  ],
+  "objective_desc": "profit in $ per unit",
+  "constraints": [
+    {
+      "name": "carpentry",
+      "coef": [
+        2,
+        1,
+        4,
+        5,
+        3,
+        6,
+        0,
+        0
+      ],
+      "type": "<=",
+      "rhs": 600,
+      "desc": "carpentry hours used <= 600 available"
+    },
+    {
+      "name": "finishing",
+      "coef": [
+        1,
+        1,
+        2,
+        3,
+        2,
+        3,
+        0,
+        0
+      ],
+      "type": "=",
+      "rhs": 400,
+      "desc": "finishing hours used = 400 (take-or-pay)"
+    },
+    {
+      "name": "contract_A",
+      "coef": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "type": ">=",
+      "rhs": 40,
+      "desc": "chairs + stools >= 40 (school contract)"
+    },
+    {
+      "name": "contract_B",
+      "coef": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "type": ">=",
+      "rhs": 30,
+      "desc": "tables + desks >= 30 (office contract)"
+    },
+    {
+      "name": "bedroom_extra",
+      "coef": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        -1
+      ],
+      "type": "<=",
+      "rhs": -5,
+      "desc": "beds - dressers <= -5 (at least 5 more dressers than beds)"
+    },
+    {
+      "name": "bedroom_ratio",
+      "coef": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -2,
+        1
+      ],
+      "type": "<=",
+      "rhs": 10,
+      "desc": "dressers <= 2*beds + 10"
+    }
+  ]
+}

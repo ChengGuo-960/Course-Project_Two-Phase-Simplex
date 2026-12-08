@@ -1,0 +1,23 @@
+# Local Python environment and generated runs
+.venv/
+__pycache__/
+*.py[cod]
+/code/outputs/
+.DS_Store
+
+# Course handout, original submission with student ID, and working notes
+/IE535 Linear Optimization Programming Project.pdf
+/IE535_OP1_Report_v3_EN.pdf
+/report/IE535_OP1_Report_v3_EN.*
+/report/ai_record/
+
+# LaTeX build products
+/report/*.aux
+/report/*.bbl
+/report/*.blg
+/report/*.log
+/report/*.out
+/report/*.toc
+/report/*.synctex.gz
+/report/*.fdb_latexmk
+/report/*.fls

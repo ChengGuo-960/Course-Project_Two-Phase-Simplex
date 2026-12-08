@@ -1,0 +1,207 @@
+====================================================================================================
+Supplementary test - transshipment network (an artificial variable must be pivoted out)
+====================================================================================================
+Two plants (supply 70 and 50) ship through two depots to three customers (demand 50, 40, 30). Node balances are written as outflow - inflow = net supply, so the customer rows have negative right-hand sides and the depot rows have right-hand side 0. The seven balance rows add up to 0 = 0 (rank 6). Depot 1 can handle at most 50 units, which equals the demand of customer 1, the only customer that depends entirely on depot 1; this coincidence makes the problem degenerate.
+Expected outcome: finite optimum; one artificial variable pivoted out at level 0 and one redundant row removed
+
+ORIGINAL MODEL
+  x1  = flow plant 1 -> depot 1
+  x2  = flow plant 1 -> depot 2
+  x3  = flow plant 2 -> depot 1
+  x4  = flow plant 2 -> depot 2
+  x5  = flow depot 1 -> customer 1
+  x6  = flow depot 1 -> customer 2
+  x7  = flow depot 2 -> customer 2
+  x8  = flow depot 2 -> customer 3
+  minimise  4 x1 + 6 x2 + 5 x3 + 3 x4 + 2 x5 + 4 x6 + 3 x7 + 5 x8
+  (1) node_plant1     x1 + x2 = 70
+  (2) node_plant2     x3 + x4 = 50
+  (3) node_depot1     -x1 - x3 + x5 + x6 = 0
+  (4) node_depot2     -x2 - x4 + x7 + x8 = 0
+  (5) node_cust1      -x5 = -50
+  (6) node_cust2      -x6 - x7 = -40
+  (7) node_cust3      -x8 = -30
+  (8) cap_depot1      x1 + x3 <= 50
+  all variables >= 0
+
+STANDARD FORM   min c^T x,  A x = b,  x >= 0     (m = 8 rows, n = 9 columns)
+  correspondence between standard-form and original variables:
+    index  1 : x1   original variable x1
+    index  2 : x2   original variable x2
+    index  3 : x3   original variable x3
+    index  4 : x4   original variable x4
+    index  5 : x5   original variable x5
+    index  6 : x6   original variable x6
+    index  7 : x7   original variable x7
+    index  8 : x8   original variable x8
+    index  9 : s8   slack variable of constraint (8) cap_depot1
+  c = [4, 6, 5, 3, 2, 4, 3, 5, 0]
+  row 1  node_plant1     x1 + x2 = 70
+  row 2  node_plant2     x3 + x4 = 50
+  row 3  node_depot1     -x1 - x3 + x5 + x6 = 0
+  row 4  node_depot2     -x2 - x4 + x7 + x8 = 0
+  row 5  node_cust1      -x5 = -50
+  row 6  node_cust2      -x6 - x7 = -40
+  row 7  node_cust3      -x8 = -30
+  row 8  cap_depot1      x1 + x3 + s8 = 50
+  rank(A) = 7
+
+TOLERANCES  feasibility 1e-08 (scaled by max(1,|b|_inf)), reduced cost 1e-09, pivot 1e-09, ratio ties 1e-09, rank 1e-09, max pivots per phase 5000
+
+PHASE I CONSTRUCTION
+  rows multiplied by -1 because b_i < 0: [5, 6, 7]
+  artificial variables: a_i = variable n+i = 10..17, one per row; auxiliary objective = a1 + ... + a8
+  starting basis: a1(10)  a2(11)  a3(12)  a4(13)  a5(14)  a6(15)  a7(16)  a8(17)
+
+[Phase I, iteration 0]
+  basis (ordered)   : a1(10)  a2(11)  a3(12)  a4(13)  a5(14)  a6(15)  a7(16)  a8(17)
+  basic values x_B  : [70, 50, 0, 0, 50, 40, 30, 50]
+  primal vector     : x = [0, 0, 0, 0, 0, 0, 0, 0, 0]   a = [70, 50, 0, 0, 50, 40, 30, 50]
+  objective         : 290   (sum of artificial variables)
+  reduced costs     : x: [-1, 0, -1, 0, -2, -2, -2, -2, -1]   a: [0, 0, 0, 0, 0, 0, 0, 0]
+  entering variable : x1(1)   reduced cost -1   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [1, 0, -1, 0, 0, 0, 0, 1]
+  leaving variable  : a8(17)   (row position 8)
+  step length theta : 50
+
+[Phase I, iteration 1]
+  basis (ordered)   : a1(10)  a2(11)  a3(12)  a4(13)  a5(14)  a6(15)  a7(16)  x1(1)
+  basic values x_B  : [20, 50, 50, 0, 50, 40, 30, 50]
+  primal vector     : x = [50, 0, 0, 0, 0, 0, 0, 0, 0]   a = [20, 50, 50, 0, 50, 40, 30, 0]
+  objective         : 240   (sum of artificial variables)
+  reduced costs     : x: [0, 0, 0, 0, -2, -2, -2, -2, 0]   a: [0, 0, 0, 0, 0, 0, 0, 1]
+  entering variable : x5(5)   reduced cost -2   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [0, 0, 1, 0, 1, 0, 0, 0]
+  ratio-test tie    : a3(12)  a5(14)   -> Bland: smallest variable index leaves
+  leaving variable  : a3(12)   (row position 3)
+  step length theta : 50
+
+[Phase I, iteration 2]
+  basis (ordered)   : a1(10)  a2(11)  x5(5)  a4(13)  a5(14)  a6(15)  a7(16)  x1(1)
+  basic values x_B  : [20, 50, 50, 0, 0, 40, 30, 50]
+  primal vector     : x = [50, 0, 0, 0, 50, 0, 0, 0, 0]   a = [20, 50, 0, 0, 0, 40, 30, 0]
+  objective         : 140   (sum of artificial variables)
+  reduced costs     : x: [0, 0, 0, 0, 0, 0, -2, -2, 2]   a: [0, 0, 2, 0, 0, 0, 0, 3]
+  entering variable : x7(7)   reduced cost -2   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [0, 0, 0, 1, 0, 1, 0, 0]
+  leaving variable  : a4(13)   (row position 4)
+  step length theta : 0
+
+[Phase I, iteration 3]
+  basis (ordered)   : a1(10)  a2(11)  x5(5)  x7(7)  a5(14)  a6(15)  a7(16)  x1(1)
+  basic values x_B  : [20, 50, 50, 0, 0, 40, 30, 50]
+  primal vector     : x = [50, 0, 0, 0, 50, 0, 0, 0, 0]   a = [20, 50, 0, 0, 0, 40, 30, 0]
+  objective         : 140   (sum of artificial variables)
+  reduced costs     : x: [0, -2, 0, -2, 0, 0, 0, 0, 2]   a: [0, 0, 2, 2, 0, 0, 0, 3]
+  entering variable : x2(2)   reduced cost -2   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [1, 0, 0, -1, 0, 1, 0, 0]
+  leaving variable  : a1(10)   (row position 1)
+  step length theta : 20
+
+[Phase I, iteration 4]
+  basis (ordered)   : x2(2)  a2(11)  x5(5)  x7(7)  a5(14)  a6(15)  a7(16)  x1(1)
+  basic values x_B  : [20, 50, 50, 20, 0, 20, 30, 50]
+  primal vector     : x = [50, 20, 0, 0, 50, 0, 20, 0, 0]   a = [0, 50, 0, 0, 0, 20, 30, 0]
+  objective         : 100   (sum of artificial variables)
+  reduced costs     : x: [0, 0, -2, -2, 0, 0, 0, 0, 0]   a: [2, 0, 2, 2, 0, 0, 0, 1]
+  entering variable : x3(3)   reduced cost -2   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [-1, 1, 0, -1, 0, 1, 0, 1]
+  leaving variable  : a6(15)   (row position 6)
+  step length theta : 20
+
+[Phase I, iteration 5]
+  basis (ordered)   : x2(2)  a2(11)  x5(5)  x7(7)  a5(14)  x3(3)  a7(16)  x1(1)
+  basic values x_B  : [40, 30, 50, 40, 0, 20, 30, 30]
+  primal vector     : x = [30, 40, 20, 0, 50, 0, 40, 0, 0]   a = [0, 30, 0, 0, 0, 0, 30, 0]
+  objective         : 60   (sum of artificial variables)
+  reduced costs     : x: [0, 0, 0, 0, 0, 2, 0, -2, 2]   a: [0, 0, 2, 0, 0, 2, 0, 3]
+  entering variable : x8(8)   reduced cost -2   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [-1, 1, 0, 0, 0, -1, 1, 1]
+  ratio-test tie    : x1(1)  a2(11)  a7(16)   -> Bland: smallest variable index leaves
+  leaving variable  : x1(1)   (row position 8)
+  step length theta : 30
+
+[Phase I, iteration 6]
+  basis (ordered)   : x2(2)  a2(11)  x5(5)  x7(7)  a5(14)  x3(3)  a7(16)  x8(8)
+  basic values x_B  : [70, 0, 50, 40, 0, 50, 0, 30]
+  primal vector     : x = [0, 70, 50, 0, 50, 0, 40, 30, 0]   a = [0, 0, 0, 0, 0, 0, 0, 0]
+  objective         : 0   (sum of artificial variables)
+  reduced costs     : x: [2, 0, 0, -2, 0, 0, 0, 0, 2]   a: [2, 0, 2, 2, 0, 0, 0, 3]
+  entering variable : x4(4)   reduced cost -2   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [0, 1, 0, 0, 0, 0, 1, -1]
+  ratio-test tie    : a2(11)  a7(16)   -> Bland: smallest variable index leaves
+  leaving variable  : a2(11)   (row position 2)
+  step length theta : 0
+
+[Phase I, iteration 7]
+  basis (ordered)   : x2(2)  x4(4)  x5(5)  x7(7)  a5(14)  x3(3)  a7(16)  x8(8)
+  basic values x_B  : [70, 0, 50, 40, 0, 50, 0, 30]
+  primal vector     : x = [0, 70, 50, 0, 50, 0, 40, 30, 0]   a = [0, 0, 0, 0, 0, 0, 0, 0]
+  objective         : 0   (sum of artificial variables)
+  reduced costs     : x: [0, 0, 0, 0, 0, 0, 0, 0, 0]   a: [2, 2, 2, 2, 0, 0, 0, 1]
+  TERMINATION       : optimal: all reduced costs >= -1e-09
+
+[Phase I -> II, step 1]  artificial variable still basic at level 0: pivot it out
+  basis (ordered)   : x2(2)  x4(4)  x5(5)  x7(7)  a5(14)  x3(3)  a7(16)  x8(8)
+  basic values x_B  : [70, 0, 50, 40, 0, 50, 0, 30]
+  primal vector     : x = [0, 70, 50, 0, 50, 0, 40, 30, 0]   a = [0, 0, 0, 0, 0, 0, 0, 0]
+  objective         : 0   (sum of artificial variables)
+  entering variable : x6(6)   pivot element -1   (smallest index with a nonzero entry)
+  u = B^-1 A_j      : [0, 0, 1, 1, -1, 0, 1, -1]
+  leaving variable  : a5(14)   (row position 5)
+  step length theta : 0
+
+[Phase I -> II, step 2]  artificial variable still basic at level 0: its row is redundant
+  basis (ordered)   : x2(2)  x4(4)  x5(5)  x7(7)  x6(6)  x3(3)  a7(16)  x8(8)
+  basic values x_B  : [70, 0, 50, 40, 0, 50, 0, 30]
+  primal vector     : x = [0, 70, 50, 0, 50, 0, 40, 30, 0]   a = [0, 0, 0, 0, 0, 0, 0, 0]
+  objective         : 0   (sum of artificial variables)
+  row 7 of B^-1 A is zero on every original column -> equality 7 (node_cust3) is redundant; it is removed together with a7(16)
+
+[Phase II, iteration 0]
+  basis (ordered)   : x2(2)  x4(4)  x5(5)  x7(7)  x6(6)  x3(3)  x8(8)
+  basic values x_B  : [70, 0, 50, 40, 0, 50, 30]
+  primal vector     : x = [0, 70, 50, 0, 50, 0, 40, 30, 0]
+  objective         : 1040   (c^T x)
+  reduced costs     : [-4, 0, 0, 0, 0, 0, 0, 0, -3]
+  entering variable : x1(1)   reduced cost -4   (smallest index with reduced cost < -1e-09)
+  u = B^-1 A_j      : [1, -1, 0, 0, 0, 1, 0]
+  leaving variable  : x3(3)   (row position 6)
+  step length theta : 50
+
+[Phase II, iteration 1]
+  basis (ordered)   : x2(2)  x4(4)  x5(5)  x7(7)  x6(6)  x1(1)  x8(8)
+  basic values x_B  : [20, 50, 50, 40, 0, 50, 30]
+  primal vector     : x = [50, 20, 0, 50, 50, 0, 40, 30, 0]
+  objective         : 840   (c^T x)
+  reduced costs     : [0, 0, 4, 0, 0, 0, 0, 0, 1]
+  TERMINATION       : optimal: all reduced costs >= -1e-09
+
+----------------------------------------------------------------------------------------------------
+RESULT: OPTIMAL
+Optimal basic feasible solution found.
+Phase I : 7 pivot(s), optimal value w* = 0, artificial values = [0, 0, 0, 0, 0, 0, 0, 0]
+Drive-out pivot: artificial a5(14) left, x6(6) entered (pivot element -1, step length 0)
+Redundant equality removed: row 7 (node_cust3)
+  dependence among the rows of [A | b]:  row1 + row2 + row3 + row4 + row5 + row6 + row7 = 0
+  check on the left-hand side :  max_j |sum_i lambda_i A_ij| = 0.000e+00
+  check on the right-hand side:  sum_i lambda_i b_i = +(70) +(50) +(0) +(0) +(-50) +(-40) +(-30) = 0.000e+00
+Reduced system used in Phase II (7 rows, rank 7; rows already multiplied by their Phase I sign):
+  row 1  node_plant1     x1 + x2 = 70
+  row 2  node_plant2     x3 + x4 = 50
+  row 3  node_depot1     -x1 - x3 + x5 + x6 = 0
+  row 4  node_depot2     -x2 - x4 + x7 + x8 = 0
+  row 5  node_cust1      x5 = 50
+  row 6  node_cust2      x6 + x7 = 40
+  row 8  cap_depot1      x1 + x3 + s8 = 50
+Phase II: 1 pivot(s)
+Optimal solution (original variables): x1 = 50, x2 = 20, x3 = 0, x4 = 50, x5 = 50, x6 = 0, x7 = 40, x8 = 30
+Slack / surplus variables            : s8 = 0
+Standard-form objective c^T x = 840 ;  original objective (min) = 840
+Final basis (ordered): x2(2)  x4(4)  x5(5)  x7(7)  x6(6)  x1(1)  x8(8)
+Final reduced costs  : [0, 0, 4, 0, 0, 0, 0, 0, 1]
+Dual vector y (one entry per original row; 0 for removed rows): [11, 8, 6, 5, 4, 2, 0, -1]
+CHECKS
+  primal feasibility  |Ax - b|_inf = 0.000e+00  (threshold 7.000e-07)   min_j x_j = 0   -> OK
+  reduced costs       min_j (c_j - y^T A_j) = 0  (must be >= -1e-08)   -> OK
+  strong duality      c^T x = 840,  b^T y = 840,  gap = 0.000e+00
